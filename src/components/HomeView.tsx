@@ -128,7 +128,7 @@ export function HomeView({
             <ImageWithFallback
               src={HERO_IMG}
               alt="Cartas do Jogo da Memória (flor, árvore, planta e rosa) ao lado de tênis, medalha dourada, boné verde, cronômetro, bandeira quadriculada e corredores."
-              fallbackLabel="Exercício com atividade"
+              fallbackLabel="EXERCÍCIO E ATIVIDADE"
               fallbackIcon="puzzle"
               className="aspect-[4/3] h-full w-full object-cover"
             />
@@ -285,7 +285,7 @@ export function HomeView({
       </section>
 
       <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-center text-sm text-[var(--ink-muted)] sm:flex-row sm:text-left">
-        <p>Exercício com atividade · Jogos educativos sem anúncios</p>
+        <p>EXERCÍCIO E ATIVIDADE · Jogos educativos sem anúncios</p>
         <button
           type="button"
           onClick={() => setPrivacyOpen(true)}

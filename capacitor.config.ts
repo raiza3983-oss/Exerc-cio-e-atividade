@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.exerciciocomatividade.app',
-  appName: 'Exercício com atividade',
+  appName: 'EXERCÍCIO E ATIVIDADE',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

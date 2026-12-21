@@ -1,4 +1,4 @@
-# Como publicar o **Exercício com atividade** na Google Play Store pelo GitHub
+# Como publicar o **EXERCÍCIO E ATIVIDADE** na Google Play Store pelo GitHub
 
 Este projeto já está configurado com **Capacitor** e um workflow automático do **GitHub Actions** (`.github/workflows/deploy-playstore.yml`) que gera o app Android (`.aab`), assina e envia direto para o **Google Play Console**.
 
@@ -6,7 +6,7 @@ Este projeto já está configurado com **Capacitor** e um workflow automático d
 
 ## 1. Crie sua conta e o app no Google Play Console
 1. Acesse <https://play.google.com/console/> e crie sua conta de desenvolvedor (taxa única de US$ 25).
-2. Clique em **Criar app**, dê o nome **Exercício com atividade**, idioma **Português (Brasil)**, tipo **App** (Gratuito).
+2. Clique em **Criar app**, dê o nome **EXERCÍCIO E ATIVIDADE**, idioma **Português (Brasil)**, tipo **App** (Gratuito).
 3. Anote o **nome do pacote** configurado no projeto: `com.exerciciocomatividade.app`
    - Se quiser mudar, edite `appId` em `capacitor.config.ts` e `packageName` em `.github/workflows/deploy-playstore.yml`.
 
@@ -28,7 +28,7 @@ Guarde `release.keystore` e suas senhas em local seguro. **Nunca apague nem perc
 3. Vá em **IAM e administrador → Contas de serviço → Criar conta de serviço** (ex.: nome `github-playstore`) e conclua.
 4. Clique na conta criada → aba **Chaves → Adicionar chave → Criar nova chave → JSON → Criar** (o arquivo `.json` será baixado automaticamente).
 5. Copie o **e-mail** da conta de serviço (aparece também dentro do `.json` em `client_email`).
-6. No **Google Play Console**, abra **Usuários e permissões → Convidar novos usuários**, cole esse e-mail, selecione o app **Exercício com atividade** em **Permissões do app** e marque permissão de **Gerenciar versões de teste / Produção** → **Convidar usuário**.
+6. No **Google Play Console**, abra **Usuários e permissões → Convidar novos usuários**, cole esse e-mail, selecione o app **EXERCÍCIO E ATIVIDADE** em **Permissões do app** e marque permissão de **Gerenciar versões de teste / Produção** → **Convidar usuário**.
 
 ## 4. Cadastre os Secrets no GitHub
 No seu repositório no GitHub, vá em **Settings → Secrets and variables → Actions → New repository secret** e crie:

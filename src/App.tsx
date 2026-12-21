@@ -85,7 +85,7 @@ function AppContent() {
       </main>
 
       <footer className="hidden border-t border-[var(--line)] py-6 text-center text-xs text-[var(--ink-muted)] md:block">
-        Exercício com atividade · Aprender brincando
+        EXERCÍCIO E ATIVIDADE · Aprender brincando
       </footer>
 
       <MobileTabBar

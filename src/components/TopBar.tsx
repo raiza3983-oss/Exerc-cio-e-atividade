@@ -25,9 +25,9 @@ export function TopBar({
         <button
           type="button"
           onClick={onGoHome}
-          className="font-display shrink-0 cursor-pointer whitespace-nowrap text-left text-base font-extrabold tracking-tight text-[var(--ink)] transition-colors hover:text-[var(--accent)] sm:text-xl"
+          className="font-display shrink-0 cursor-pointer whitespace-nowrap text-left text-[15px] font-extrabold tracking-tight text-[var(--ink)] transition-colors hover:text-[var(--accent)] sm:text-lg lg:text-xl"
         >
-          Exercício com atividade
+          EXERCÍCIO E ATIVIDADE
         </button>
 
         <nav

@@ -16,7 +16,7 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: './',
-          name: 'Exercício com atividade',
+          name: 'EXERCÍCIO E ATIVIDADE',
           short_name: 'Atividade',
           description:
             'Jogos educativos em português para aprender brincando: Jogo da Memória e Pista de Corrida.',

@@ -57,11 +57,11 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
 
         <div className="space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-[var(--ink-muted)]">
           <p className="font-semibold text-[var(--ink)]">
-            Exercício com atividade · Última atualização: 2026
+            EXERCÍCIO E ATIVIDADE · Última atualização: 2026
           </p>
 
           <p>
-            O aplicativo <strong className="text-[var(--ink)]">Exercício com atividade</strong> foi
+            O aplicativo <strong className="text-[var(--ink)]">EXERCÍCIO E ATIVIDADE</strong> foi
             criado para fins educativos e de entretenimento.
           </p>
 

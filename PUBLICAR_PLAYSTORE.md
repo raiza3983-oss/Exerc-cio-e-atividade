@@ -21,10 +21,14 @@ base64 -w 0 release.keystore > keystore_base64.txt
 Guarde `release.keystore` e suas senhas em local seguro. **Nunca apague nem perca essa chave**, pois ela é exigida em todas as atualizações do app.
 
 ## 3. Crie a Service Account JSON no Google Cloud (para envio automático)
-1. No Google Play Console, abra **Configuração → Acesso à API**.
-2. Crie (ou vincule) um projeto no Google Cloud e clique em **Criar nova conta de serviço**.
-3. No Google Cloud, crie uma chave **JSON** para essa conta de serviço e baixe o arquivo.
-4. De volta ao Play Console, conceda permissão de **Gerenciar versões de teste e produção** para essa conta de serviço.
+*(O Google removeu o antigo menu "Acesso à API" do Play Console — agora o processo é direto pelo Google Cloud + Usuários e permissões.)*
+
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e crie ou selecione um projeto.
+2. Vá em **APIs e serviços → Biblioteca**, pesquise **Google Play Android Developer API** e clique em **Ativar**.
+3. Vá em **IAM e administrador → Contas de serviço → Criar conta de serviço** (ex.: nome `github-playstore`) e conclua.
+4. Clique na conta criada → aba **Chaves → Adicionar chave → Criar nova chave → JSON → Criar** (o arquivo `.json` será baixado automaticamente).
+5. Copie o **e-mail** da conta de serviço (aparece também dentro do `.json` em `client_email`).
+6. No **Google Play Console**, abra **Usuários e permissões → Convidar novos usuários**, cole esse e-mail, selecione o app **Exercício com atividade** em **Permissões do app** e marque permissão de **Gerenciar versões de teste / Produção** → **Convidar usuário**.
 
 ## 4. Cadastre os Secrets no GitHub
 No seu repositório no GitHub, vá em **Settings → Secrets and variables → Actions → New repository secret** e crie:

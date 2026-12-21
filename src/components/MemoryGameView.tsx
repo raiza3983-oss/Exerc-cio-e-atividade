@@ -1,0 +1,511 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Check,
+  MessageSquare,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { CardIllustration } from '../game/CardIllustration';
+import { CATEGORIES, CATEGORY_MAP, CategoryId } from '../game/categories';
+import { ProgressMap } from '../game/progress';
+import {
+  cancelSpeech,
+  playFlipSound,
+  playMatchSound,
+  playMismatchSound,
+  playVictorySound,
+  speakPortuguese,
+} from '../game/sound';
+
+interface DeckCard {
+  uid: string;
+  pairId: number;
+  label: string;
+  type: string;
+}
+
+type FeedbackTone = 'neutral' | 'success' | 'retry' | 'victory';
+
+interface MemoryGameViewProps {
+  selectedCategory: CategoryId;
+  onSelectCategory: (category: CategoryId) => void;
+  progress: ProgressMap;
+  onRecordWin: (category: CategoryId, moves: number) => void;
+  onGoHome: () => void;
+}
+
+function buildShuffledDeck(categoryId: CategoryId): DeckCard[] {
+  const category = CATEGORY_MAP[categoryId];
+  const deck: DeckCard[] = [];
+  category.items.forEach((item, index) => {
+    for (let copy = 0; copy < 2; copy++) {
+      deck.push({
+        uid: `${categoryId}-${index}-${copy}`,
+        pairId: index,
+        label: item.label,
+        type: item.type,
+      });
+    }
+  });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+const CONFETTI_COLORS = ['#1f7a4c', '#d9a734', '#d95b79', '#4a90c2', '#64b277'];
+
+export function MemoryGameView({
+  selectedCategory,
+  onSelectCategory,
+  progress,
+  onRecordWin,
+  onGoHome,
+}: MemoryGameViewProps) {
+  const [deck, setDeck] = useState<DeckCard[]>(() =>
+    buildShuffledDeck(selectedCategory)
+  );
+  const [dealSeed, setDealSeed] = useState(0);
+  const [flippedUids, setFlippedUids] = useState<string[]>([]);
+  const [matchedUids, setMatchedUids] = useState<string[]>([]);
+  const [mismatchUids, setMismatchUids] = useState<string[]>([]);
+  const [moves, setMoves] = useState(0);
+  const [isLocked, setIsLocked] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; tone: FeedbackTone }>({
+    text: 'Encontre os pares iguais!',
+    tone: 'neutral',
+  });
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [speechEnabled, setSpeechEnabled] = useState(false);
+  const [hasWon, setHasWon] = useState(false);
+  const [isNewRecord, setIsNewRecord] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [hasStarted, setHasStarted] = useState(false);
+
+  const timeoutRef = useRef<number | null>(null);
+  const startedAtRef = useRef<number | null>(null);
+
+  const clearPendingTimeout = useCallback(() => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
+
+  const resetBoard = useCallback(
+    (categoryId: CategoryId) => {
+      clearPendingTimeout();
+      cancelSpeech();
+      setDeck(buildShuffledDeck(categoryId));
+      setDealSeed((prev) => prev + 1);
+      setFlippedUids([]);
+      setMatchedUids([]);
+      setMismatchUids([]);
+      setMoves(0);
+      setIsLocked(false);
+      setHasWon(false);
+      setIsNewRecord(false);
+      setElapsedSeconds(0);
+      setHasStarted(false);
+      startedAtRef.current = null;
+      setFeedback({ text: 'Encontre os pares iguais!', tone: 'neutral' });
+    },
+    [clearPendingTimeout]
+  );
+
+  useEffect(() => {
+    resetBoard(selectedCategory);
+  }, [selectedCategory, resetBoard]);
+
+  useEffect(() => {
+    return () => {
+      clearPendingTimeout();
+      cancelSpeech();
+    };
+  }, [clearPendingTimeout]);
+
+  const activeMeta = CATEGORY_MAP[selectedCategory];
+  const pairsFound = matchedUids.length / 2;
+  const currentRecord = progress[selectedCategory]?.bestMoves;
+
+  const nextCategoryId = useMemo(() => {
+    const idx = CATEGORIES.findIndex((c) => c.id === selectedCategory);
+    return CATEGORIES[(idx + 1) % CATEGORIES.length].id;
+  }, [selectedCategory]);
+
+  const handleCardClick = (card: DeckCard) => {
+    if (
+      isLocked ||
+      hasWon ||
+      flippedUids.includes(card.uid) ||
+      matchedUids.includes(card.uid)
+    ) {
+      return;
+    }
+
+    if (!hasStarted) {
+      setHasStarted(true);
+      startedAtRef.current = Date.now();
+    }
+
+    if (soundEnabled) playFlipSound();
+    if (speechEnabled) speakPortuguese(card.label);
+
+    const nextFlipped = [...flippedUids, card.uid];
+    setFlippedUids(nextFlipped);
+
+    if (nextFlipped.length < 2) return;
+
+    const firstCard = deck.find((c) => c.uid === nextFlipped[0]);
+    if (!firstCard) return;
+
+    const nextMoves = moves + 1;
+    setMoves(nextMoves);
+
+    if (firstCard.pairId === card.pairId) {
+      const nextMatched = [...matchedUids, firstCard.uid, card.uid];
+      setMatchedUids(nextMatched);
+      setFlippedUids([]);
+
+      if (nextMatched.length === deck.length) {
+        const prevBest = progress[selectedCategory]?.bestMoves;
+        const beatBest = prevBest !== undefined && nextMoves < prevBest;
+        setIsNewRecord(beatBest);
+        setHasWon(true);
+        if (startedAtRef.current) {
+          setElapsedSeconds(
+            Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000))
+          );
+        }
+        onRecordWin(selectedCategory, nextMoves);
+        setFeedback({
+          text: 'Parabéns! Você encontrou todos os pares!',
+          tone: 'victory',
+        });
+        if (soundEnabled) playVictorySound();
+      } else {
+        setFeedback({
+          text: 'Muito bem! Você encontrou um par!',
+          tone: 'success',
+        });
+        if (soundEnabled) playMatchSound();
+      }
+    } else {
+      setIsLocked(true);
+      setMismatchUids([firstCard.uid, card.uid]);
+      setFeedback({ text: 'Quase! Tente novamente.', tone: 'retry' });
+      if (soundEnabled) playMismatchSound();
+
+      timeoutRef.current = window.setTimeout(() => {
+        setFlippedUids([]);
+        setMismatchUids([]);
+        setIsLocked(false);
+        timeoutRef.current = null;
+      }, 900);
+    }
+  };
+
+  const confettiPieces = useMemo(() => {
+    return Array.from({ length: 18 }, (_, i) => ({
+      id: i,
+      left: `${6 + (i * 5.2) % 88}%`,
+      delay: `${(i % 6) * 0.08}s`,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      driftX: `${((i % 5) - 2) * 18}px`,
+      spin: `${(i % 2 === 0 ? 1 : -1) * (180 + i * 18)}deg`,
+    }));
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 md:pt-10">
+      <div className="rounded-3xl bg-[var(--surface)] px-4 py-6 shadow-[0_12px_34px_rgba(22,59,41,0.08)] sm:px-8 sm:py-8">
+        <div className="text-center">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+            Jogo da Memória
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--ink-muted)] sm:text-base">
+            Escolha uma categoria e encontre os seis pares iguais.
+          </p>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Categorias do jogo"
+          className="mt-6 flex flex-wrap justify-center gap-2"
+        >
+          {CATEGORIES.map((category) => {
+            const isActive = category.id === selectedCategory;
+            const isCompleted = Boolean(progress[category.id]?.completions);
+            return (
+              <button
+                key={category.id}
+                role="tab"
+                type="button"
+                aria-selected={isActive}
+                onClick={() => onSelectCategory(category.id)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'bg-[var(--surface-pure)] text-[var(--ink)] ring-1 ring-[var(--line)] hover:bg-[var(--accent-soft)]'
+                }`}
+              >
+                {category.shortLabel}
+                {isCompleted ? (
+                  <Check
+                    className={`h-3.5 w-3.5 ${
+                      isActive ? 'text-white' : 'text-[var(--accent)]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 border-y border-[var(--line)] py-3.5 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-semibold text-[var(--ink)] tabular-nums">
+            <span>
+              Jogadas: <strong className="font-bold">{moves}</strong>
+            </span>
+            <span aria-hidden="true" className="text-[var(--line)]">
+              ·
+            </span>
+            <span>
+              Pares:{' '}
+              <strong className="font-bold">
+                {pairsFound} de {activeMeta.items.length}
+              </strong>
+            </span>
+            {currentRecord !== undefined ? (
+              <>
+                <span aria-hidden="true" className="text-[var(--line)]">
+                  ·
+                </span>
+                <span className="text-[var(--ink-muted)]">
+                  Recorde: <strong className="text-[var(--ink)]">{currentRecord}</strong>
+                </span>
+              </>
+            ) : null}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((v) => !v)}
+              aria-pressed={soundEnabled}
+              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                soundEnabled
+                  ? 'bg-[var(--accent-soft)] text-[var(--ink)]'
+                  : 'bg-[var(--surface-pure)] text-[var(--ink-muted)] ring-1 ring-[var(--line)]'
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {soundEnabled ? 'Som ligado' : 'Som desligado'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSpeechEnabled((v) => {
+                  const next = !v;
+                  if (!next) cancelSpeech();
+                  return next;
+                });
+              }}
+              aria-pressed={speechEnabled}
+              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                speechEnabled
+                  ? 'bg-[var(--gold-soft)] text-[var(--ink)]'
+                  : 'bg-[var(--surface-pure)] text-[var(--ink-muted)] ring-1 ring-[var(--line)]'
+              }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              {speechEnabled ? 'Fala ligada' : 'Ler carta'}
+            </button>
+          </div>
+        </div>
+
+        <div
+          aria-live="polite"
+          className={`mt-4 flex min-h-[2rem] items-center justify-center gap-2 text-center text-sm font-semibold sm:text-base ${
+            feedback.tone === 'success' || feedback.tone === 'victory'
+              ? 'text-[var(--accent)]'
+              : feedback.tone === 'retry'
+              ? 'text-[var(--rose)]'
+              : 'text-[var(--ink-muted)]'
+          }`}
+        >
+          {feedback.tone === 'victory' ? (
+            <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : feedback.tone === 'success' ? (
+            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : null}
+          <span>{feedback.text}</span>
+        </div>
+
+        <div
+          key={`${selectedCategory}-${dealSeed}`}
+          className="mx-auto mt-5 grid max-w-[640px] grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4"
+        >
+          {deck.map((card, index) => {
+            const isMatched = matchedUids.includes(card.uid);
+            const isFlipped = flippedUids.includes(card.uid) || isMatched;
+            const isMismatch = mismatchUids.includes(card.uid);
+
+            return (
+              <div
+                key={card.uid}
+                className="memory-card-perspective animate-card-deal aspect-[5/6]"
+                style={{ animationDelay: `${index * 22}ms` }}
+              >
+                <button
+                  type="button"
+                  onClick={() => handleCardClick(card)}
+                  disabled={isMatched}
+                  aria-label={
+                    isMatched
+                      ? `${card.label} — par encontrado`
+                      : isFlipped
+                      ? `${card.label} — carta aberta`
+                      : `Carta fechada ${index + 1}`
+                  }
+                  className="group relative h-full w-full cursor-pointer disabled:cursor-default"
+                >
+                  <div
+                    className={`memory-card-inner ${
+                      isFlipped ? 'is-flipped' : ''
+                    } ${isMatched ? 'animate-match-pop' : ''} ${
+                      isMismatch ? 'animate-mismatch-shake' : ''
+                    }`}
+                  >
+                    <div className="memory-card-face flex flex-col items-center justify-center rounded-2xl border-2 border-white bg-gradient-to-br from-[#2d8e59] to-[#17613b] shadow-[0_6px_16px_rgba(22,59,41,0.16)] transition-transform duration-150 group-hover:scale-[1.03]">
+                      <div className="flex h-[calc(100%-16px)] w-[calc(100%-16px)] items-center justify-center rounded-xl border border-white/40">
+                        <span
+                          aria-hidden="true"
+                          className="font-display text-3xl font-bold text-white/95 sm:text-4xl"
+                        >
+                          ✦
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`memory-card-face memory-card-front flex flex-col items-center justify-between overflow-hidden rounded-2xl border-2 bg-[var(--surface-pure)] p-1.5 shadow-[0_6px_18px_rgba(22,59,41,0.12)] sm:p-2 ${
+                        isMatched
+                          ? 'border-[var(--accent)] opacity-90'
+                          : isMismatch
+                          ? 'border-[var(--rose)]'
+                          : 'border-[var(--line)]'
+                      }`}
+                    >
+                      {isMatched ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-white"
+                        >
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        </span>
+                      ) : null}
+                      <div className="min-h-0 flex-1 w-full">
+                        <CardIllustration
+                          type={card.type}
+                          label={card.label}
+                          tileBg={activeMeta.tileBg}
+                          glyphColor={activeMeta.glyphColor}
+                        />
+                      </div>
+                      <span className="mt-1 block w-full truncate text-center text-[11px] font-bold leading-tight text-[var(--ink)] sm:text-xs">
+                        {card.label}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {hasWon ? (
+          <div className="relative mx-auto mt-7 max-w-[640px] overflow-hidden rounded-2xl bg-[var(--accent-soft)] px-6 py-6 text-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden"
+            >
+              {confettiPieces.map((piece) => (
+                <span
+                  key={piece.id}
+                  className="confetti-piece absolute top-0 h-2.5 w-2 rounded-sm"
+                  style={
+                    {
+                      left: piece.left,
+                      animationDelay: piece.delay,
+                      backgroundColor: piece.color,
+                      '--drift-x': piece.driftX,
+                      '--spin': piece.spin,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+            <div className="relative">
+              <p className="font-display text-2xl font-extrabold text-[var(--ink)]">
+                Muito bem! Categoria concluída
+              </p>
+              <p className="mt-1.5 text-sm font-medium text-[var(--ink-muted)] tabular-nums">
+                {moves} jogadas · {elapsedSeconds}s
+                {isNewRecord ? ' · Novo recorde!' : ''}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => resetBoard(selectedCategory)}
+                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-white"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  Jogar novamente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectCategory(nextCategoryId)}
+                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  Próxima categoria
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => resetBoard(selectedCategory)}
+            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[#d5ebd9]"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Recomeçar
+          </button>
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Voltar ao início
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

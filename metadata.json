@@ -1,0 +1,6 @@
+{
+  "name": "Exercício com atividade",
+  "description": "Jogos educativos em português para aprender brincando, com Jogo da Memória em cinco categorias ilustradas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

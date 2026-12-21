@@ -400,12 +400,12 @@ export function MemoryGameView({
                     </div>
 
                     <div
-                      className={`memory-card-face memory-card-front flex flex-col items-center justify-between overflow-hidden rounded-2xl border-2 bg-[var(--surface-pure)] p-1.5 shadow-[0_6px_18px_rgba(22,59,41,0.12)] sm:p-2 ${
+                      className={`memory-card-face memory-card-front flex flex-col items-center justify-between overflow-hidden rounded-2xl border-2 bg-white p-1.5 shadow-[0_6px_18px_rgba(22,59,41,0.12)] sm:p-2 ${
                         isMatched
                           ? 'border-[var(--accent)] opacity-90'
                           : isMismatch
                           ? 'border-[var(--rose)]'
-                          : 'border-[var(--line)]'
+                          : 'border-[#d6e4d8]'
                       }`}
                     >
                       {isMatched ? (
@@ -424,7 +424,7 @@ export function MemoryGameView({
                           glyphColor={activeMeta.glyphColor}
                         />
                       </div>
-                      <span className="mt-1 block w-full truncate text-center text-[11px] font-bold leading-tight text-[var(--ink)] sm:text-xs">
+                      <span className="mt-1 block w-full truncate text-center text-[11px] font-bold leading-tight text-[#163b29] sm:text-xs">
                         {card.label}
                       </span>
                     </div>
@@ -491,7 +491,7 @@ export function MemoryGameView({
           <button
             type="button"
             onClick={() => resetBoard(selectedCategory)}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[#d5ebd9]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:opacity-90"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Recomeçar
@@ -499,7 +499,7 @@ export function MemoryGameView({
           <button
             type="button"
             onClick={onGoHome}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Voltar ao início

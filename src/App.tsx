@@ -6,13 +6,16 @@
 import { useState } from 'react';
 import { HomeView } from './components/HomeView';
 import { MemoryGameView } from './components/MemoryGameView';
+import { MobileTabBar } from './components/MobileTabBar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { RaceTrackView } from './components/RaceTrackView';
 import { Screen, TopBar } from './components/TopBar';
+import { ThemeProvider } from './context/ThemeContext';
 import { CategoryId } from './game/categories';
 import { loadProgress, ProgressMap, recordCategoryWin } from './game/progress';
 import { loadRaceSave, RaceSave, saveRaceData } from './game/raceData';
 
-export default function App() {
+function AppContent() {
   const [screen, setScreen] = useState<Screen>('home');
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryId>('Natureza e plantas');
@@ -56,7 +59,7 @@ export default function App() {
         onOpenRace={openRace}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 pb-20 md:pb-0">
         {screen === 'home' ? (
           <HomeView
             progress={progress}
@@ -81,9 +84,26 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[var(--line)] py-6 text-center text-xs text-[var(--ink-muted)]">
+      <footer className="hidden border-t border-[var(--line)] py-6 text-center text-xs text-[var(--ink-muted)] md:block">
         Exercício com atividade · Aprender brincando
       </footer>
+
+      <MobileTabBar
+        activeScreen={screen}
+        onGoHome={goHome}
+        onOpenMemory={() => openMemory()}
+        onOpenRace={openRace}
+      />
+
+      <OfflineIndicator />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }

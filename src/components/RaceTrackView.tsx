@@ -592,8 +592,8 @@ export function RaceTrackView({
                 <div
                   className={`flex w-full items-end justify-center pt-3 pb-1 ${
                     isActive
-                      ? 'bg-gradient-to-b from-[#d8f0de] to-[#eef8f0]'
-                      : 'bg-gradient-to-b from-[#e8f0ea] to-[#f7faf7]'
+                      ? 'bg-gradient-to-b from-[#d8f0de] to-[#eef8f0] dark:from-[#214533] dark:to-[#183024]'
+                      : 'bg-gradient-to-b from-[#e8f0ea] to-[#f7faf7] dark:from-[#20332a] dark:to-[#18261f]'
                   }`}
                 >
                   <div className="h-24 w-24 transition-transform duration-200 group-hover:scale-[1.04]">
@@ -640,7 +640,7 @@ export function RaceTrackView({
           </div>
 
           {/* Stadium & track viewport */}
-          <div className="relative h-[420px] w-full overflow-hidden bg-gradient-to-b from-[#6ca074] via-[#4a8058] to-[#2e5a41] sm:h-[470px]">
+          <div className="relative h-[340px] w-full overflow-hidden bg-gradient-to-b from-[#6ca074] via-[#4a8058] to-[#2e5a41] sm:h-[440px] lg:h-[470px]">
             {/* Subtle turf texture dots */}
             <div
               aria-hidden="true"
@@ -655,7 +655,7 @@ export function RaceTrackView({
             {/* Stadium stands */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-3 top-3 flex h-[74px] justify-between gap-2 sm:inset-x-5 sm:h-[84px]"
+              className="absolute inset-x-3 top-2.5 flex h-[54px] justify-between gap-1.5 sm:inset-x-5 sm:top-3 sm:h-[84px] sm:gap-2"
             >
               {[0, 1, 2, 3, 4].map((stand) => (
                 <div
@@ -672,7 +672,7 @@ export function RaceTrackView({
             {/* Banner strip */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 top-[82px] flex justify-around px-8 text-[11px] font-bold text-[#f7f4e4] opacity-90 sm:top-[94px]"
+              className="absolute inset-x-0 top-[62px] flex justify-around px-6 text-[10px] font-bold text-[#f7f4e4] opacity-90 sm:top-[94px] sm:px-8 sm:text-[11px]"
             >
               <span>SAÍDA</span>
               <span>·</span>
@@ -683,7 +683,7 @@ export function RaceTrackView({
 
             {/* Running Track */}
             <div
-              className={`absolute inset-x-3 bottom-9 top-[106px] overflow-hidden rounded-2xl border-4 border-[#ece2c6] shadow-[0_14px_26px_rgba(11,30,20,0.35)] sm:inset-x-5 sm:top-[118px] ${trackSurfaceClass}`}
+              className={`absolute inset-x-2.5 bottom-7 top-[80px] overflow-hidden rounded-2xl border-4 border-[#ece2c6] shadow-[0_14px_26px_rgba(11,30,20,0.35)] sm:inset-x-5 sm:bottom-9 sm:top-[118px] ${trackSurfaceClass}`}
             >
               {/* Lane dividers */}
               <div
@@ -740,7 +740,7 @@ export function RaceTrackView({
                             VOCÊ
                           </span>
                         ) : null}
-                        <div className="h-[58px] w-[62px] sm:h-[68px] sm:w-[72px]">
+                        <div className="h-[52px] w-[54px] sm:h-[68px] sm:w-[72px]">
                           <RunnerSvg
                             person={runner.person}
                             laneIndex={idx}
@@ -806,7 +806,7 @@ export function RaceTrackView({
                 {(player?.energy ?? 100) < 25 ? '· Baixa' : '· Pronta'}
               </span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-[#e3ebe4]">
+            <div className="h-3 w-full overflow-hidden rounded-full bg-[#e3ebe4] dark:bg-[#23382d]">
               <div
                 className="h-full rounded-full transition-[width] duration-100"
                 style={{
@@ -819,7 +819,7 @@ export function RaceTrackView({
               />
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={!raceActive}
@@ -837,7 +837,7 @@ export function RaceTrackView({
                   accelRef.current = false;
                   setAccelHeld(false);
                 }}
-                className={`flex min-h-[64px] cursor-pointer select-none flex-col items-center justify-center rounded-2xl px-4 py-3 text-center transition-transform disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`flex min-h-[72px] cursor-pointer select-none flex-col items-center justify-center rounded-2xl px-3 py-3 text-center transition-transform disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[64px] sm:px-4 ${
                   accelHeld
                     ? 'translate-y-0.5 bg-[#17613c] text-white shadow-inner'
                     : 'bg-[var(--accent)] text-white shadow-[0_5px_0_#134d30] hover:bg-[var(--accent-hover)]'
@@ -848,7 +848,8 @@ export function RaceTrackView({
                   Acelerar
                 </span>
                 <span className="text-[11px] font-medium text-white/85">
-                  Segure para correr · Tecla Espaço ou →
+                  <span className="sm:hidden">Segure</span>
+                  <span className="hidden sm:inline">Segure para correr · Espaço ou →</span>
                 </span>
               </button>
 
@@ -874,10 +875,10 @@ export function RaceTrackView({
                   sprintRef.current = false;
                   setSprintHeld(false);
                 }}
-                className={`flex min-h-[64px] cursor-pointer select-none flex-col items-center justify-center rounded-2xl px-4 py-3 text-center transition-transform disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`flex min-h-[72px] cursor-pointer select-none flex-col items-center justify-center rounded-2xl px-3 py-3 text-center transition-transform disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[64px] sm:px-4 ${
                   sprintHeld
                     ? 'translate-y-0.5 bg-[#b88616] text-white shadow-inner'
-                    : 'bg-[#f2c652] text-[var(--ink)] shadow-[0_5px_0_#bd9021] hover:bg-[#e8b93d]'
+                    : 'bg-[#f2c652] text-[#163b29] shadow-[0_5px_0_#bd9021] hover:bg-[#e8b93d]'
                 }`}
                 style={{ touchAction: 'none' }}
               >
@@ -885,7 +886,8 @@ export function RaceTrackView({
                   Sprint
                 </span>
                 <span className="text-[11px] font-semibold opacity-80">
-                  Impulso junto com Acelerar · Shift ou ↑
+                  <span className="sm:hidden">Impulso</span>
+                  <span className="hidden sm:inline">Impulso junto com Acelerar · Shift ou ↑</span>
                 </span>
               </button>
             </div>
@@ -922,7 +924,7 @@ export function RaceTrackView({
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                         i === 0
-                          ? 'bg-[var(--gold-soft)] text-[#8c6411]'
+                          ? 'bg-[var(--gold-soft)] text-[#8c6411] dark:text-[#f5cf6e]'
                           : 'bg-[var(--accent-soft)] text-[var(--ink)]'
                       }`}
                     >
@@ -980,7 +982,7 @@ export function RaceTrackView({
                 </p>
               </div>
               <div className="text-right tabular-nums">
-                <div className="font-display text-2xl font-extrabold leading-none text-[#a3710c]">
+                <div className="font-display text-2xl font-extrabold leading-none text-[#a3710c] dark:text-[#f5cf6e]">
                   {raceSave.points}
                 </div>
                 <div className="text-[11px] font-medium text-[var(--ink-muted)]">
@@ -1004,8 +1006,8 @@ export function RaceTrackView({
                       <span
                         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl p-1 ${
                           equipped
-                            ? 'bg-gradient-to-br from-[#dff4e4] to-[#f4fbf5] ring-2 ring-[var(--accent)]/60'
-                            : 'bg-gradient-to-br from-[#f8f6ee] to-[#edf4ee] ring-1 ring-[var(--line)]'
+                            ? 'bg-gradient-to-br from-[#dff4e4] to-[#f4fbf5] ring-2 ring-[var(--accent)]/60 dark:from-[#244a37] dark:to-[#1a3326]'
+                            : 'bg-gradient-to-br from-[#f8f6ee] to-[#edf4ee] ring-1 ring-[var(--line)] dark:from-[#233329] dark:to-[#1b2921]'
                         }`}
                       >
                         <AccessoryArtwork kind={item.kind} className="h-full w-full" />
@@ -1024,12 +1026,12 @@ export function RaceTrackView({
                       type="button"
                       disabled={!owned && !canAfford}
                       onClick={() => handleBuyOrToggle(item)}
-                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                      className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                         equipped
                           ? 'bg-[var(--accent)] text-white'
                           : owned
-                          ? 'bg-[var(--accent-soft)] text-[var(--ink)] hover:bg-[#d5ebd9]'
-                          : 'bg-[var(--gold-soft)] text-[#78530b] hover:bg-[#f6e6b4]'
+                          ? 'bg-[var(--accent-soft)] text-[var(--ink)] hover:opacity-90'
+                          : 'bg-[var(--gold-soft)] text-[#78530b] hover:opacity-90 dark:text-[#f5cf6e]'
                       }`}
                     >
                       {equipped ? 'Usando' : owned ? 'Usar' : 'Comprar'}

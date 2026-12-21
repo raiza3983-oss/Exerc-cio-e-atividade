@@ -3,10 +3,14 @@ import { ArrowRight, CheckCircle2, Flag, Puzzle } from 'lucide-react';
 import { CATEGORIES, CategoryId } from '../game/categories';
 import { ProgressMap } from '../game/progress';
 import { RaceSave } from '../game/raceData';
+import heroImg from '../assets/images/hero_games_equipment_1797815010711.jpg';
+import memoryImg from '../assets/images/card_memory_game_1797808187731.jpg';
+import raceImg from '../assets/images/card_running_track_1797815111630.jpg';
+import { PWAInstallButton } from './PWAInstallButton';
 
-const HERO_IMG = '/src/assets/images/hero_games_equipment_1797815010711.jpg';
-const MEMORY_IMG = '/src/assets/images/card_memory_game_1797808187731.jpg';
-const RACE_IMG = '/src/assets/images/card_running_track_1797815111630.jpg';
+const HERO_IMG = heroImg;
+const MEMORY_IMG = memoryImg;
+const RACE_IMG = raceImg;
 
 interface HomeViewProps {
   progress: ProgressMap;
@@ -86,11 +90,11 @@ export function HomeView({
             Atividades visuais para exercitar a memória, reconhecer letras,
             números, símbolos e elementos da natureza no seu próprio ritmo.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
             <button
               type="button"
               onClick={() => onStartMemory()}
-              className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] sm:px-6 sm:text-base"
             >
               Jogar memória
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -98,10 +102,11 @@ export function HomeView({
             <button
               type="button"
               onClick={onStartRace}
-              className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-5 py-3 text-base font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)]"
+              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)] sm:text-base"
             >
               Jogar corrida
             </button>
+            <PWAInstallButton />
           </div>
           <p className="mt-6 text-sm text-[var(--ink-muted)] tabular-nums">
             5 categorias ilustradas

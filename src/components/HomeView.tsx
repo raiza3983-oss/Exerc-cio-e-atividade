@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, Flag, Puzzle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Flag, Puzzle, ShieldCheck } from 'lucide-react';
 import { CATEGORIES, CategoryId } from '../game/categories';
 import { ProgressMap } from '../game/progress';
 import { RaceSave } from '../game/raceData';
@@ -7,6 +7,7 @@ import heroImg from '../assets/images/hero_games_equipment_1797815010711.jpg';
 import memoryImg from '../assets/images/card_memory_game_1797808187731.jpg';
 import raceImg from '../assets/images/card_running_track_1797815111630.jpg';
 import { PWAInstallButton } from './PWAInstallButton';
+import { PrivacyPolicyModal } from './PrivacyPolicyModal';
 
 const HERO_IMG = heroImg;
 const MEMORY_IMG = memoryImg;
@@ -70,6 +71,7 @@ export function HomeView({
   onStartMemory,
   onStartRace,
 }: HomeViewProps) {
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const completedCount = CATEGORIES.filter((c) => progress[c.id]?.completions).length;
   const totalWins = CATEGORIES.reduce(
     (sum, c) => sum + (progress[c.id]?.completions ?? 0),
@@ -281,6 +283,23 @@ export function HomeView({
           })}
         </div>
       </section>
+
+      <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-center text-sm text-[var(--ink-muted)] sm:flex-row sm:text-left">
+        <p>Exercício com atividade · Jogos educativos sem anúncios</p>
+        <button
+          type="button"
+          onClick={() => setPrivacyOpen(true)}
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[var(--accent)] underline-offset-4 transition-colors hover:bg-[var(--accent-soft)] hover:underline"
+        >
+          <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Política de Privacidade
+        </button>
+      </footer>
+
+      <PrivacyPolicyModal
+        open={privacyOpen}
+        onClose={() => setPrivacyOpen(false)}
+      />
     </div>
   );
 }

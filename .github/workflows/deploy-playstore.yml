@@ -42,6 +42,8 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -rf android-icons/* android/app/src/main/res/
 
       - name: Atualizar versão do app
         run: |

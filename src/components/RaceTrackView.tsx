@@ -28,6 +28,7 @@ import {
   TrackType,
 } from '../game/raceData';
 import {
+  playCountdownBeep,
   playFinishSound,
   playPurchaseSound,
   playRaceStartSound,
@@ -129,6 +130,7 @@ export function RaceTrackView({
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [raceActive, setRaceActive] = useState(false);
+  const [countdown, setCountdown] = useState<number | 'JÁ!' | null>(null);
   const [runners, setRunners] = useState<RunnerState[]>(() =>
     createInitialRunners('girls', 0)
   );
@@ -141,6 +143,7 @@ export function RaceTrackView({
   const [result, setResult] = useState<RaceResult | null>(null);
 
   const rafRef = useRef<number | null>(null);
+  const countdownTimerRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number>(0);
   const elapsedRef = useRef<number>(0);
   const runnersRef = useRef<RunnerState[]>(runners);
@@ -163,12 +166,20 @@ export function RaceTrackView({
     soundRef.current = soundEnabled;
   }, [soundEnabled]);
 
+  const clearCountdownTimer = useCallback(() => {
+    if (countdownTimerRef.current !== null) {
+      window.clearTimeout(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+  }, []);
+
   const stopLoop = useCallback(() => {
+    clearCountdownTimer();
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
-  }, []);
+  }, [clearCountdownTimer]);
 
   const syncRunnersToSetup = useCallback(
     (nextGender: CompetitionGender, nextIndex: number) => {
@@ -180,6 +191,7 @@ export function RaceTrackView({
       accelRef.current = false;
       sprintRef.current = false;
       setRaceActive(false);
+      setCountdown(null);
       setAccelHeld(false);
       setSprintHeld(false);
       setElapsed(0);
@@ -344,11 +356,33 @@ export function RaceTrackView({
     setResult(null);
     setAccelHeld(false);
     setSprintHeld(false);
-    setRaceActive(true);
-    setStatus('Preparados... já! Segure Acelerar para ganhar velocidade.');
-    if (soundRef.current) playRaceStartSound();
+    setRaceActive(false);
+    setCountdown(3);
+    setStatus('Atenção... prepare o dedo em Acelerar!');
+    if (soundRef.current) playCountdownBeep();
 
-    rafRef.current = window.requestAnimationFrame(stepLoop);
+    const stepCountdown = (value: number) => {
+      if (value > 0) {
+        setCountdown(value);
+        if (soundRef.current) playCountdownBeep();
+        countdownTimerRef.current = window.setTimeout(
+          () => stepCountdown(value - 1),
+          750
+        );
+      } else {
+        setCountdown('JÁ!');
+        setRaceActive(true);
+        setStatus('JÁ! Segure Acelerar para ganhar velocidade.');
+        if (soundRef.current) playRaceStartSound();
+        rafRef.current = window.requestAnimationFrame(stepLoop);
+        countdownTimerRef.current = window.setTimeout(() => {
+          setCountdown(null);
+          countdownTimerRef.current = null;
+        }, 700);
+      }
+    };
+
+    countdownTimerRef.current = window.setTimeout(() => stepCountdown(2), 750);
   }, [gender, selectedIndex, stepLoop, stopLoop]);
 
   const resetRace = useCallback(() => {
@@ -432,6 +466,10 @@ export function RaceTrackView({
   };
 
   const player = runners[0];
+  const isCountingDown = typeof countdown === 'number';
+  const controlsLocked = raceActive || isCountingDown;
+  const isSprinting =
+    raceActive && accelHeld && sprintHeld && (player?.energy ?? 0) > 0;
   const currentTrack = TRACK_MAP[trackType];
   const competitorsList = COMPETITORS[gender];
 
@@ -517,7 +555,7 @@ export function RaceTrackView({
             <select
               id="race-gender"
               value={gender}
-              disabled={raceActive}
+              disabled={controlsLocked}
               onChange={(e) =>
                 handleGenderChange(e.target.value as CompetitionGender)
               }
@@ -538,7 +576,7 @@ export function RaceTrackView({
             <select
               id="race-track"
               value={trackType}
-              disabled={raceActive}
+              disabled={controlsLocked}
               onChange={(e) => setTrackType(e.target.value as TrackType)}
               className="w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -560,7 +598,7 @@ export function RaceTrackView({
             <select
               id="race-player"
               value={selectedIndex}
-              disabled={raceActive}
+              disabled={controlsLocked}
               onChange={(e) => handleCompetitorChange(Number(e.target.value))}
               className="w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -581,7 +619,7 @@ export function RaceTrackView({
               <button
                 key={person.name}
                 type="button"
-                disabled={raceActive}
+                disabled={controlsLocked}
                 onClick={() => handleCompetitorChange(idx)}
                 className={`group flex cursor-pointer flex-col items-center overflow-hidden rounded-2xl text-center transition-all disabled:cursor-not-allowed disabled:opacity-70 ${
                   isActive
@@ -662,9 +700,24 @@ export function RaceTrackView({
                   key={stand}
                   className="stand-tiers relative flex-1 overflow-hidden rounded-t-xl border-2 border-[#b9d4c4]/55 shadow-md"
                 >
-                  <div className="stand-crowd absolute inset-x-2 top-2 h-1.5 rounded-full opacity-90" />
-                  <div className="stand-crowd absolute inset-x-2 top-7 h-1.5 rounded-full opacity-75" />
-                  <div className="stand-crowd absolute inset-x-2 top-12 h-1.5 rounded-full opacity-65" />
+                  <div
+                    className={`stand-crowd absolute inset-x-2 top-2 h-1.5 rounded-full opacity-90 ${
+                      raceActive ? 'stand-crowd-cheering' : ''
+                    }`}
+                    style={{ animationDelay: `${stand * 0.08}s` }}
+                  />
+                  <div
+                    className={`stand-crowd absolute inset-x-2 top-7 h-1.5 rounded-full opacity-75 ${
+                      raceActive ? 'stand-crowd-cheering' : ''
+                    }`}
+                    style={{ animationDelay: `${stand * 0.11 + 0.12}s` }}
+                  />
+                  <div
+                    className={`stand-crowd absolute inset-x-2 top-12 h-1.5 rounded-full opacity-65 ${
+                      raceActive ? 'stand-crowd-cheering' : ''
+                    }`}
+                    style={{ animationDelay: `${stand * 0.07 + 0.2}s` }}
+                  />
                 </div>
               ))}
             </div>
@@ -714,6 +767,24 @@ export function RaceTrackView({
                 className="track-checker absolute inset-y-0 right-[8%] w-2.5 shadow-[0_0_12px_rgba(255,255,255,0.65)]"
               />
 
+              {/* Subtle meter distance markers (1m - 4m) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-[7%] right-[8%]"
+              >
+                {[1, 2, 3, 4].map((meter) => (
+                  <div
+                    key={meter}
+                    className="absolute inset-y-0 border-l border-dashed border-white/25"
+                    style={{ left: `${(meter / RACE_DISTANCE_METERS) * 100}%` }}
+                  >
+                    <span className="absolute left-1 top-1 text-[9px] font-bold text-white/55 sm:text-[10px]">
+                      {meter}m
+                    </span>
+                  </div>
+                ))}
+              </div>
+
               {/* Runners inside each lane */}
               <div className="absolute inset-y-0 left-[7%] right-[8%] flex flex-col">
                 {runners.map((runner, idx) => {
@@ -722,6 +793,7 @@ export function RaceTrackView({
                     runner.distance / RACE_DISTANCE_METERS
                   );
                   const isRunning = raceActive && !runner.done;
+                  const showSprintBoost = runner.isPlayer && isSprinting && !runner.done;
                   return (
                     <div
                       key={runner.id}
@@ -735,9 +807,29 @@ export function RaceTrackView({
                           }px)`,
                         }}
                       >
+                        {showSprintBoost ? (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-3 -left-6 flex flex-col gap-1.5 sm:bottom-5 sm:-left-8"
+                          >
+                            <span className="sprint-streak-line block h-1 w-6 rounded-full bg-[#ffe17d]" />
+                            <span
+                              className="sprint-streak-line block h-0.5 w-8 rounded-full bg-white/90"
+                              style={{ animationDelay: '0.1s' }}
+                            />
+                            <span
+                              className="sprint-streak-line block h-1 w-5 rounded-full bg-[#f5b935]"
+                              style={{ animationDelay: '0.2s' }}
+                            />
+                          </div>
+                        ) : null}
                         {runner.isPlayer ? (
-                          <span className="mb-0.5 rounded bg-[#124d30] px-1.5 py-0.5 text-[9px] font-bold leading-none text-white shadow">
-                            VOCÊ
+                          <span
+                            className={`mb-0.5 rounded px-1.5 py-0.5 text-[9px] font-bold leading-none text-white shadow ${
+                              showSprintBoost ? 'bg-[#d99b16]' : 'bg-[#124d30]'
+                            }`}
+                          >
+                            {showSprintBoost ? 'SPRINT' : 'VOCÊ'}
                           </span>
                         ) : null}
                         <div className="h-[52px] w-[54px] sm:h-[68px] sm:w-[72px]">
@@ -757,6 +849,25 @@ export function RaceTrackView({
                   );
                 })}
               </div>
+
+              {/* Countdown overlay (3 - 2 - 1 - JÁ!) */}
+              {countdown !== null ? (
+                <div
+                  aria-live="assertive"
+                  className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#10291c]/20"
+                >
+                  <div
+                    key={String(countdown)}
+                    className={`animate-countdown-pop font-display flex h-24 w-24 items-center justify-center rounded-full text-4xl font-extrabold shadow-[0_14px_34px_rgba(11,30,20,0.42)] ring-4 sm:h-28 sm:w-28 sm:text-5xl ${
+                      countdown === 'JÁ!'
+                        ? 'bg-[#1f7a4c] text-white ring-[#f6da7e]'
+                        : 'bg-[#fcfbf7] text-[#163b29] ring-[#f2c652]'
+                    }`}
+                  >
+                    {countdown}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {/* Bottom turf strip */}
@@ -819,7 +930,27 @@ export function RaceTrackView({
               />
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-[1fr_auto] gap-2.5">
+              <button
+                type="button"
+                disabled={controlsLocked}
+                onClick={startRace}
+                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {isCountingDown ? 'Preparando...' : 'Iniciar corrida'}
+              </button>
+              <button
+                type="button"
+                onClick={resetRace}
+                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--surface-pure)] px-4 py-3 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
+              >
+                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Reiniciar
+              </button>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={!raceActive}
@@ -949,26 +1080,6 @@ export function RaceTrackView({
                 </div>
               ))}
             </div>
-
-            <div className="mt-4 flex flex-col gap-2.5">
-              <button
-                type="button"
-                disabled={raceActive}
-                onClick={startRace}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Play className="h-4 w-4" aria-hidden="true" />
-                Iniciar corrida
-              </button>
-              <button
-                type="button"
-                onClick={resetRace}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--surface-pure)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                Reiniciar
-              </button>
-            </div>
           </section>
 
           <section className="rounded-3xl bg-[var(--surface)] p-5 shadow-[0_10px_28px_rgba(22,59,41,0.07)]">
@@ -1052,8 +1163,39 @@ export function RaceTrackView({
           aria-modal="true"
           aria-labelledby="race-result-title"
         >
-          <div className="w-full max-w-md rounded-3xl bg-[var(--surface-pure)] p-6 text-center shadow-[0_24px_60px_rgba(16,41,28,0.28)] sm:p-7">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[#9e6e10]">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-[var(--surface-pure)] p-6 text-center shadow-[0_24px_60px_rgba(16,41,28,0.28)] sm:p-7">
+            {/* Celebration confetti for podium finishes */}
+            {result.place <= 3 ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-44 overflow-hidden"
+              >
+                {[
+                  { left: '8%', color: '#f2c652', drift: '-14px', spin: '210deg', delay: '0s' },
+                  { left: '19%', color: '#38a86b', drift: '18px', spin: '-240deg', delay: '0.08s' },
+                  { left: '31%', color: '#e0768b', drift: '-10px', spin: '280deg', delay: '0.15s' },
+                  { left: '44%', color: '#f2c652', drift: '16px', spin: '220deg', delay: '0.04s' },
+                  { left: '56%', color: '#38a86b', drift: '-16px', spin: '-200deg', delay: '0.12s' },
+                  { left: '68%', color: '#5c9ce6', drift: '12px', spin: '260deg', delay: '0.06s' },
+                  { left: '80%', color: '#e0768b', drift: '-12px', spin: '-250deg', delay: '0.18s' },
+                  { left: '91%', color: '#f2c652', drift: '10px', spin: '240deg', delay: '0.1s' },
+                ].map((piece, i) => (
+                  <span
+                    key={i}
+                    className="confetti-piece absolute top-0 h-2.5 w-1.5 rounded-sm"
+                    style={{
+                      left: piece.left,
+                      backgroundColor: piece.color,
+                      animationDelay: piece.delay,
+                      ['--drift-x' as string]: piece.drift,
+                      ['--spin' as string]: piece.spin,
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
+
+            <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[#9e6e10]">
               {result.place === 1 ? (
                 <Trophy className="h-7 w-7" aria-hidden="true" />
               ) : (
@@ -1062,34 +1204,52 @@ export function RaceTrackView({
             </div>
             <h2
               id="race-result-title"
-              className="font-display mt-3 text-3xl font-extrabold text-[var(--ink)]"
+              className="font-display relative mt-3 text-3xl font-extrabold text-[var(--ink)]"
             >
               {resultTitle}
             </h2>
-            <p className="mt-1.5 text-sm text-[var(--ink-muted)] tabular-nums">
+            <p className="relative mt-1.5 text-sm text-[var(--ink-muted)] tabular-nums">
               Você terminou em <strong>{result.place}º lugar</strong> e ganhou{' '}
               <strong>{result.awarded} pontos</strong>.
             </p>
 
-            {/* Podium */}
-            <div className="mt-5 flex items-end justify-center gap-3">
+            {/* Podium with runner avatars */}
+            <div className="relative mt-5 flex items-end justify-center gap-2.5 sm:gap-3">
               {[
-                { idx: 1, label: '2º', height: 'h-20', bg: 'bg-[#dde5e9]', text: 'text-[#31424c]' },
-                { idx: 0, label: '1º', height: 'h-28', bg: 'bg-[#f6da7e]', text: 'text-[#6e4a07]' },
-                { idx: 2, label: '3º', height: 'h-16', bg: 'bg-[#e6c3a4]', text: 'text-[#5b361a]' },
+                { idx: 1, label: '2º', height: 'h-16', bg: 'bg-[#dde5e9]', text: 'text-[#31424c]' },
+                { idx: 0, label: '1º', height: 'h-24', bg: 'bg-[#f6da7e]', text: 'text-[#6e4a07]' },
+                { idx: 2, label: '3º', height: 'h-14', bg: 'bg-[#e6c3a4]', text: 'text-[#5b361a]' },
               ].map((slot) => {
                 const runner = result.order[slot.idx];
                 return (
                   <div
                     key={slot.label}
-                    className={`flex w-24 flex-col items-center justify-between rounded-t-2xl px-2 py-2.5 ${slot.height} ${slot.bg} ${slot.text}`}
+                    className="flex w-24 flex-col items-center"
                   >
-                    <span className="font-display text-lg font-extrabold">
-                      {slot.label}
-                    </span>
-                    <span className="w-full truncate text-xs font-bold">
-                      {runner?.person.name ?? '—'}
-                    </span>
+                    {runner ? (
+                      <div className="-mb-1 h-14 w-14 sm:h-16 sm:w-16">
+                        <RunnerSvg
+                          person={runner.person}
+                          laneIndex={slot.idx}
+                          running={false}
+                          equippedIds={
+                            runner.isPlayer ? raceSave.equipped : []
+                          }
+                          variant="card"
+                          className="h-full w-full drop-shadow-[0_4px_5px_rgba(16,41,28,0.2)]"
+                        />
+                      </div>
+                    ) : null}
+                    <div
+                      className={`flex w-full flex-col items-center justify-between rounded-t-2xl px-2 py-2 ${slot.height} ${slot.bg} ${slot.text}`}
+                    >
+                      <span className="font-display text-lg font-extrabold leading-none">
+                        {slot.label}
+                      </span>
+                      <span className="w-full truncate text-xs font-bold">
+                        {runner?.person.name ?? '—'}
+                      </span>
+                    </div>
                   </div>
                 );
               })}

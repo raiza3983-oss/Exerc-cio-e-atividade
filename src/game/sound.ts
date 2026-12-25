@@ -60,6 +60,10 @@ export function playVictorySound() {
   playTone(1046.5, 340, 'sine', 0.1, 0.36);
 }
 
+export function playCountdownBeep() {
+  playTone(520, 120, 'triangle', 0.065, 0);
+}
+
 export function playRaceStartSound() {
   playTone(587.33, 95, 'sine', 0.075, 0);
   playTone(880, 220, 'sine', 0.085, 0.12);

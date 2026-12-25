@@ -281,6 +281,58 @@
   );
 }
 
+@keyframes countdown-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+.animate-countdown-pop {
+  animation: countdown-pop 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes crowd-cheer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.stand-crowd-cheering {
+  animation: crowd-cheer 0.48s infinite ease-in-out;
+}
+
+@keyframes sprint-streak {
+  0% {
+    opacity: 0.9;
+    transform: translateX(0) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-28px) scaleX(0.55);
+  }
+}
+
+.sprint-streak-line {
+  animation: sprint-streak 0.32s infinite linear;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .memory-card-inner {
     transition: none;
@@ -293,7 +345,10 @@
   .runner-leg-front,
   .runner-leg-back,
   .runner-arm-front,
-  .runner-arm-back {
+  .runner-arm-back,
+  .animate-countdown-pop,
+  .stand-crowd-cheering,
+  .sprint-streak-line {
     animation: none;
   }
 }

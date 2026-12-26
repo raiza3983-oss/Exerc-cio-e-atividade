@@ -56,7 +56,9 @@ export function RunnerSvg({
     fullPants,
     lushCurls,
     hideBib,
+    gender,
   } = person;
+  const isBoy = gender === 'boys';
   const basePalette = JERSEY_PALETTES[laneIndex % JERSEY_PALETTES.length];
   const palette = {
     main: shirtColor ?? basePalette.main,
@@ -116,6 +118,109 @@ export function RunnerSvg({
   };
 
   const renderHairTop = () => {
+    if (hairType === 'spiky') {
+      return (
+        <g>
+          {/* Full solid hair base covering back, crown, and temples */}
+          <path
+            d="M52 24.5 C51.2 15.5 57.5 10.5 66.5 10.8 C73.2 11 76.8 14.5 76.4 19.2 C72.5 16.8 65.5 16.2 59.2 18.2 C57.2 18.8 56.8 21.8 56.6 25.5 L53.5 25.8 Z"
+            fill={`url(#${uid}-hair)`}
+            stroke={hairDark}
+            strokeWidth="0.8"
+            strokeLinejoin="round"
+          />
+          {/* Bold athletic spikes rising above the crown */}
+          <path
+            d="M53.5 15 L54.8 9.2 L59.4 12.2 L62.5 6.8 L66.5 11.4 L70.2 7.2 L72.8 12.4 L76.8 10.2 L75.6 16.4 L53.8 16.5 Z"
+            fill={`url(#${uid}-hair)`}
+            stroke={hairDark}
+            strokeWidth="0.75"
+            strokeLinejoin="round"
+          />
+          {/* Hair shine streaks */}
+          <path
+            d="M58.5 13.5 L62 10.2 M66.5 13 L69.8 9.8 M56 17.5 C61 14.8 68 14.2 73.5 16.2"
+            fill="none"
+            stroke={hairHighlight}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+        </g>
+      );
+    }
+    if (hairType === 'fade') {
+      return (
+        <g>
+          {/* Tapered fade side shadow */}
+          <path
+            d="M52.8 23.5 C52.2 19.5 54 16 58 15 L58 22.5 Z"
+            fill={hair}
+            opacity="0.32"
+          />
+          {/* Crisp flat-top athletic fade */}
+          <path
+            d="M53.2 18.5 C53 12.5 58 10 66 10.5 C72.2 11 75.2 13.8 75 17.5 C71 16 64 15.8 58 17.2 L55.5 21.5 L53.5 21 Z"
+            fill={`url(#${uid}-hair)`}
+            stroke={hairDark}
+            strokeWidth="0.8"
+          />
+          <path
+            d="M58 12.5 C63 11.8 68 12.2 72.5 13.8"
+            fill="none"
+            stroke={hairHighlight}
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            opacity="0.38"
+          />
+        </g>
+      );
+    }
+    if (hairType === 'short') {
+      return (
+        <g>
+          <path
+            d="M52.2 22.8 C51.5 13.5 59.5 10.2 68 11.5 C73.5 12.4 76.2 15.5 75.8 19 C71.8 16.4 64.5 15.8 58.2 18.4 L55.2 23.5 L52.5 23.5 Z"
+            fill={`url(#${uid}-hair)`}
+            stroke={hairDark}
+            strokeWidth="0.8"
+          />
+          <path
+            d="M57 13.5 C62 12 68 12.5 73 15"
+            fill="none"
+            stroke={hairHighlight}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            opacity="0.45"
+          />
+          {/* Sideburn */}
+          <path d="M55.2 21.5 L57.5 21.5 L57 26 L55.4 25.5 Z" fill={hair} opacity="0.85" />
+        </g>
+      );
+    }
+    if (hairType === 'short_curly') {
+      return (
+        <g fill={`url(#${uid}-hair)`} stroke={hairDark} strokeWidth="0.65">
+          {/* Tapered sides */}
+          <path d="M52.8 23 C52.5 19.5 54 17 57 16.5 L57.5 23 Z" fill={hair} opacity="0.45" stroke="none" />
+          {/* Short cropped curls only on top */}
+          <circle cx="56.5" cy="15.2" r="3.6" />
+          <circle cx="61.2" cy="12.6" r="4" />
+          <circle cx="66.5" cy="12.5" r="3.8" />
+          <circle cx="71.2" cy="14.2" r="3.4" />
+          <circle cx="74" cy="17" r="2.6" />
+          <circle cx="63.8" cy="15" r="3.2" />
+          <path
+            d="M58 12.5 C63 10.8 68.5 11.2 72.2 13.5"
+            fill="none"
+            stroke={hairHighlight}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.42"
+          />
+        </g>
+      );
+    }
     if (lushCurls) {
       return (
         <g fill={`url(#${uid}-hair)`} stroke={hairDark} strokeWidth="0.75">
@@ -406,7 +511,11 @@ export function RunnerSvg({
 
         {/* Athletic jersey */}
         <path
-          d="M52 34 C56 32 64 32 68 35 L73 59 L48 59 Z"
+          d={
+            isBoy
+              ? 'M50.5 34 C56 31.5 64.5 31.5 69.5 34.5 L73.5 59 L47 59 Z'
+              : 'M52 34 C56 32 64 32 68 35 L73 59 L48 59 Z'
+          }
           fill={`url(#${uid}-jersey)`}
           stroke={palette.dark}
           strokeWidth="1"
@@ -465,7 +574,11 @@ export function RunnerSvg({
 
         {/* Sculpted Head */}
         <path
-          d="M54 22 C54 14 61 11 68 12.5 C74 14 76 19 75.5 24 C75 29.5 71 33.5 64 33 C58 32.5 54 28 54 22 Z"
+          d={
+            isBoy
+              ? 'M53.8 22 C53.8 14 60.8 11 68.2 12.5 C74.2 14 76.2 19 75.8 24.5 C75.4 29.8 72.2 33.4 64.2 33.4 C57.8 33.4 53.8 28.4 53.8 22 Z'
+              : 'M54 22 C54 14 61 11 68 12.5 C74 14 76 19 75.5 24 C75 29.5 71 33.5 64 33 C58 32.5 54 28 54 22 Z'
+          }
           fill={`url(#${uid}-skin)`}
           stroke={skinDark}
           strokeWidth="0.85"
@@ -528,8 +641,14 @@ export function RunnerSvg({
           </g>
         ) : null}
 
-        {/* Facial details: brow, realistic eye, cheek blush, nose, smile */}
-        <path d="M66 20.2 Q69.5 19.2 72.8 20.2" fill="none" stroke={hairDark} strokeWidth="1.25" strokeLinecap="round" />
+        {/* Facial details: brow, realistic eye, cheek blush (girls), nose, smile */}
+        <path
+          d={isBoy ? 'M65.6 20 L73.2 19.6' : 'M66 20.2 Q69.5 19.2 72.8 20.2'}
+          fill="none"
+          stroke={hairDark}
+          strokeWidth={isBoy ? '1.9' : '1.25'}
+          strokeLinecap="round"
+        />
 
         {hasGoggles || hasShinyGlasses ? (
           <g>
@@ -562,8 +681,10 @@ export function RunnerSvg({
         <path d="M74.4 23.2 L76 26.2 L73.5 26.6" fill="none" stroke={skinDark} strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
         {/* Warm smile */}
         <path d="M68 29 Q71.2 30.8 73.6 28.8" fill="none" stroke="#854238" strokeWidth="1.25" strokeLinecap="round" />
-        {/* Subtle warm cheek highlight */}
-        <ellipse cx="65.5" cy="27.4" rx="2.4" ry="1.3" fill="#df7a6f" opacity="0.28" />
+        {/* Subtle warm cheek highlight (girls only) */}
+        {!isBoy ? (
+          <ellipse cx="65.5" cy="27.4" rx="2.4" ry="1.3" fill="#df7a6f" opacity="0.28" />
+        ) : null}
       </g>
 
       {/* Front arm (in front of torso) */}

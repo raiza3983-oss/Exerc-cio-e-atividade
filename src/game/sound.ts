@@ -80,17 +80,21 @@ export function playPurchaseSound() {
   playTone(987.77, 160, 'sine', 0.07, 0.07);
 }
 
-export function speakPortuguese(text: string) {
+export function speakText(text: string, lang: 'pt' | 'en' = 'pt') {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
+    utterance.lang = lang === 'en' ? 'en-US' : 'pt-BR';
     utterance.rate = 0.95;
     window.speechSynthesis.speak(utterance);
   } catch {
     // Ignore speech synthesis errors on restricted browsers.
   }
+}
+
+export function speakPortuguese(text: string) {
+  speakText(text, 'pt');
 }
 
 export function cancelSpeech() {

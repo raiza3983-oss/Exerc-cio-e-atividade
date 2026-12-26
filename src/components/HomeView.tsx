@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, Flag, Puzzle, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { CATEGORIES, CategoryId } from '../game/categories';
 import { ProgressMap } from '../game/progress';
 import { RaceSave } from '../game/raceData';
+import { CATEGORY_TRANSLATIONS } from '../i18n/translations';
 import heroImg from '../assets/images/hero_games_equipment_1797815010711.jpg';
 import memoryImg from '../assets/images/card_memory_game_1797808187731.jpg';
 import raceImg from '../assets/images/card_running_track_1797815111630.jpg';
@@ -71,6 +73,9 @@ export function HomeView({
   onStartMemory,
   onStartRace,
 }: HomeViewProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  const catText = CATEGORY_TRANSLATIONS[lang];
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const completedCount = CATEGORIES.filter((c) => progress[c.id]?.completions).length;
   const totalWins = CATEGORIES.reduce(
@@ -83,14 +88,17 @@ export function HomeView({
       <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col justify-center lg:col-span-6">
           <p className="mb-3 text-sm font-semibold text-[var(--accent)]">
-            Jogos educativos · Português
+            {isEn
+              ? 'Educational games · English & Portuguese'
+              : 'Jogos educativos · Português e Inglês'}
           </p>
           <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-[3.4rem]">
-            Aprender brincando!
+            {isEn ? 'Learn through play!' : 'Aprender brincando!'}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
-            Atividades visuais para exercitar a memória, reconhecer letras,
-            números, símbolos e elementos da natureza no seu próprio ritmo.
+            {isEn
+              ? 'Visual activities to train memory and recognize letters, numbers, symbols, and nature elements at your own pace.'
+              : 'Atividades visuais para exercitar a memória, reconhecer letras, números, símbolos e elementos da natureza no seu próprio ritmo.'}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
             <button
@@ -98,7 +106,7 @@ export function HomeView({
               onClick={() => onStartMemory()}
               className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] sm:px-6 sm:text-base"
             >
-              Jogar memória
+              {isEn ? 'Play memory' : 'Jogar memória'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
@@ -106,20 +114,20 @@ export function HomeView({
               onClick={onStartRace}
               className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)] sm:text-base"
             >
-              Jogar corrida
+              {isEn ? 'Play race' : 'Jogar corrida'}
             </button>
             <PWAInstallButton />
           </div>
           <p className="mt-6 text-sm text-[var(--ink-muted)] tabular-nums">
-            5 categorias ilustradas
+            {isEn ? '5 illustrated categories' : '5 categorias ilustradas'}
             <span aria-hidden="true" className="mx-2 text-[var(--line)]">
               ·
             </span>
-            6 pares por partida
+            {isEn ? '6 pairs per round' : '6 pares por partida'}
             <span aria-hidden="true" className="mx-2 text-[var(--line)]">
               ·
             </span>
-            Sem cronômetro apressado
+            {isEn ? 'No rushed timer' : 'Sem cronômetro apressado'}
           </p>
         </div>
 
@@ -127,8 +135,14 @@ export function HomeView({
           <div className="h-full overflow-hidden rounded-3xl bg-[var(--surface-pure)] shadow-[0_14px_38px_rgba(22,59,41,0.09)]">
             <ImageWithFallback
               src={HERO_IMG}
-              alt="Cartas do Jogo da Memória (flor, árvore, planta e rosa) ao lado de tênis, medalha dourada, boné verde, cronômetro, bandeira quadriculada e corredores."
-              fallbackLabel="EXERCÍCIO E ATIVIDADE"
+              alt={
+                isEn
+                  ? 'Memory Game cards (flower, tree, plant, and rose) next to sneakers, a gold medal, a green cap, a stopwatch, checkered flag, and runners.'
+                  : 'Cartas do Jogo da Memória (flor, árvore, planta e rosa) ao lado de tênis, medalha dourada, boné verde, cronômetro, bandeira quadriculada e corredores.'
+              }
+              fallbackLabel={
+                isEn ? 'EXERCISE & ACTIVITY' : 'EXERCÍCIO E ATIVIDADE'
+              }
               fallbackIcon="puzzle"
               className="aspect-[4/3] h-full w-full object-cover"
             />
@@ -143,15 +157,23 @@ export function HomeView({
               id="atividades-titulo"
               className="font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl"
             >
-              Escolha uma atividade
+              {isEn ? 'Choose an activity' : 'Escolha uma atividade'}
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-muted)]">
-              Selecione um jogo para começar agora mesmo.
+              {isEn
+                ? 'Pick a game to start right away.'
+                : 'Selecione um jogo para começar agora mesmo.'}
             </p>
           </div>
           <p className="text-sm font-medium text-[var(--ink-muted)] tabular-nums">
-            {completedCount} de {CATEGORIES.length} categorias concluídas
-            {totalWins > 0 ? ` · ${totalWins} ${totalWins === 1 ? 'vitória' : 'vitórias'}` : ''}
+            {isEn
+              ? `${completedCount} of ${CATEGORIES.length} categories completed`
+              : `${completedCount} de ${CATEGORIES.length} categorias concluídas`}
+            {totalWins > 0
+              ? isEn
+                ? ` · ${totalWins} ${totalWins === 1 ? 'win' : 'wins'}`
+                : ` · ${totalWins} ${totalWins === 1 ? 'vitória' : 'vitórias'}`
+              : ''}
           </p>
         </div>
 
@@ -160,22 +182,29 @@ export function HomeView({
             <div className="overflow-hidden bg-[var(--accent-soft)]">
               <ImageWithFallback
                 src={MEMORY_IMG}
-                alt="Cartas quadradas ilustradas com flor, árvore, broto e sol."
-                fallbackLabel="Jogo da Memória"
+                alt={
+                  isEn
+                    ? 'Illustrated square cards showing flower, tree, sprout, and sun.'
+                    : 'Cartas quadradas ilustradas com flor, árvore, broto e sol.'
+                }
+                fallbackLabel={isEn ? 'Memory Game' : 'Jogo da Memória'}
                 fallbackIcon="puzzle"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
             <div className="flex flex-1 flex-col p-6">
               <p className="text-xs font-semibold text-[var(--accent)]">
-                Disponível agora · 5 categorias
+                {isEn
+                  ? 'Available now · 5 categories'
+                  : 'Disponível agora · 5 categorias'}
               </p>
               <h3 className="font-display mt-1.5 text-2xl font-bold text-[var(--ink)]">
-                Jogo da Memória
+                {isEn ? 'Memory Game' : 'Jogo da Memória'}
               </h3>
               <p className="mt-2 flex-1 text-base leading-relaxed text-[var(--ink-muted)]">
-                Observe as imagens e encontre os seis pares iguais em cada
-                categoria, com leitura em voz alta opcional.
+                {isEn
+                  ? 'Observe the pictures and match six pairs in each category, with optional read-aloud audio.'
+                  : 'Observe as imagens e encontre os seis pares iguais em cada categoria, com leitura em voz alta opcional.'}
               </p>
               <div className="mt-6 flex items-center justify-between gap-4">
                 <button
@@ -183,10 +212,12 @@ export function HomeView({
                   onClick={() => onStartMemory()}
                   className="cursor-pointer whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
                 >
-                  Jogar agora
+                  {isEn ? 'Play now' : 'Jogar agora'}
                 </button>
                 <span className="text-xs font-medium text-[var(--ink-muted)] tabular-nums">
-                  {completedCount}/{CATEGORIES.length} completas
+                  {isEn
+                    ? `${completedCount}/${CATEGORIES.length} complete`
+                    : `${completedCount}/${CATEGORIES.length} completas`}
                 </span>
               </div>
             </div>
@@ -196,22 +227,29 @@ export function HomeView({
             <div className="overflow-hidden bg-[var(--gold-soft)]">
               <ImageWithFallback
                 src={RACE_IMG}
-                alt="Corredoras em movimento na pista de corrida do estádio com arquibancadas verdes e bandeiras quadriculadas na chegada."
-                fallbackLabel="Pista de Corrida"
+                alt={
+                  isEn
+                    ? 'Runners racing on the stadium track with green stands and checkered finish flags.'
+                    : 'Corredoras em movimento na pista de corrida do estádio com arquibancadas verdes e bandeiras quadriculadas na chegada.'
+                }
+                fallbackLabel={isEn ? 'Race Track' : 'Pista de Corrida'}
                 fallbackIcon="flag"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
             <div className="flex flex-1 flex-col p-6">
               <p className="text-xs font-semibold text-[var(--accent)]">
-                Disponível agora · Desafio de 5 m
+                {isEn
+                  ? 'Available now · 20 m sprint'
+                  : 'Disponível agora · Desafio de 20 m'}
               </p>
               <h3 className="font-display mt-1.5 text-2xl font-bold text-[var(--ink)]">
-                Pista de Corrida
+                {isEn ? 'Race Track' : 'Pista de Corrida'}
               </h3>
               <p className="mt-2 flex-1 text-base leading-relaxed text-[var(--ink-muted)]">
-                Escolha seu competidor, acelere em três tipos de pista, use o
-                sprint no momento certo e troque seus pontos por acessórios.
+                {isEn
+                  ? 'Pick your runner, race on three track surfaces, boost with sprint at the right moment, and unlock accessories.'
+                  : 'Escolha seu competidor, acelere em três tipos de pista, use o sprint no momento certo e troque seus pontos por acessórios.'}
               </p>
               <div className="mt-6 flex items-center justify-between gap-4">
                 <button
@@ -219,10 +257,12 @@ export function HomeView({
                   onClick={onStartRace}
                   className="cursor-pointer whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
                 >
-                  Jogar agora
+                  {isEn ? 'Play now' : 'Jogar agora'}
                 </button>
                 <span className="text-xs font-medium text-[var(--ink-muted)] tabular-nums">
-                  {raceSave.points} pts · {raceSave.owned.length}/10 itens
+                  {isEn
+                    ? `${raceSave.points} pts · ${raceSave.owned.length}/10 items`
+                    : `${raceSave.points} pts · ${raceSave.owned.length}/10 itens`}
                 </span>
               </div>
             </div>
@@ -235,15 +275,18 @@ export function HomeView({
           id="categorias-atalho"
           className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl"
         >
-          Categorias do Jogo da Memória
+          {isEn ? 'Memory Game Categories' : 'Categorias do Jogo da Memória'}
         </h2>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Toque em uma categoria para abrir o tabuleiro diretamente nela.
+          {isEn
+            ? 'Tap a category to open the board directly.'
+            : 'Toque em uma categoria para abrir o tabuleiro diretamente nela.'}
         </p>
 
         <div className="mt-5 divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {CATEGORIES.map((cat) => {
             const record = progress[cat.id];
+            const localized = catText[cat.id];
             return (
               <button
                 key={cat.id}
@@ -254,23 +297,29 @@ export function HomeView({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-display text-lg font-bold text-[var(--ink)]">
-                      {cat.id}
+                      {localized.label}
                     </span>
                     {record?.completions ? (
                       <CheckCircle2
                         className="h-4 w-4 shrink-0 text-[var(--accent)]"
-                        aria-label="Categoria concluída"
+                        aria-label={
+                          isEn ? 'Category completed' : 'Categoria concluída'
+                        }
                       />
                     ) : null}
                   </div>
                   <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
-                    {cat.description}
+                    {localized.description}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-4">
                   <span className="hidden text-sm font-medium text-[var(--ink-muted)] tabular-nums sm:inline">
                     {record
-                      ? `Recorde: ${record.bestMoves} jogadas`
+                      ? isEn
+                        ? `Best: ${record.bestMoves} moves`
+                        : `Recorde: ${record.bestMoves} jogadas`
+                      : isEn
+                      ? '6 pairs'
                       : '6 pares'}
                   </span>
                   <ArrowRight
@@ -285,14 +334,18 @@ export function HomeView({
       </section>
 
       <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-center text-sm text-[var(--ink-muted)] sm:flex-row sm:text-left">
-        <p>EXERCÍCIO E ATIVIDADE · Jogos educativos sem anúncios</p>
+        <p>
+          {isEn
+            ? 'EXERCISE & ACTIVITY · Ad-free educational games'
+            : 'EXERCÍCIO E ATIVIDADE · Jogos educativos sem anúncios'}
+        </p>
         <button
           type="button"
           onClick={() => setPrivacyOpen(true)}
           className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-[var(--accent)] underline-offset-4 transition-colors hover:bg-[var(--accent-soft)] hover:underline"
         >
           <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Política de Privacidade
+          {isEn ? 'Privacy Policy' : 'Política de Privacidade'}
         </button>
       </footer>
 

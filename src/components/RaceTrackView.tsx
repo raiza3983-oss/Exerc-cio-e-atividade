@@ -10,8 +10,16 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { AccessoryArtwork } from '../game/AccessoryArtwork';
 import { RunnerSvg } from '../game/RunnerSvg';
+import {
+  ACCESSORY_TRANSLATIONS,
+  RUNNER_STYLE_TRANSLATIONS,
+  TRACK_TRANSLATIONS,
+  formatDecimal,
+  formatOrdinal,
+} from '../i18n/translations';
 import {
   ACCESSORIES,
   AccessoryItem,
@@ -124,22 +132,35 @@ export function RaceTrackView({
   onUpdateRaceSave,
   onGoHome,
 }: RaceTrackViewProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  const styleText = RUNNER_STYLE_TRANSLATIONS[lang];
+  const trackText = TRACK_TRANSLATIONS[lang];
+  const accText = ACCESSORY_TRANSLATIONS[lang];
+
   const [gender, setGender] = useState<CompetitionGender>('girls');
   const [trackType, setTrackType] = useState<TrackType>('stadium');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [raceActive, setRaceActive] = useState(false);
-  const [countdown, setCountdown] = useState<number | 'JÁ!' | null>(null);
+  const [countdown, setCountdown] = useState<number | 'GO' | null>(null);
   const [runners, setRunners] = useState<RunnerState[]>(() =>
     createInitialRunners('girls', 0)
   );
   const [elapsed, setElapsed] = useState(0);
   const [accelHeld, setAccelHeld] = useState(false);
   const [sprintHeld, setSprintHeld] = useState(false);
-  const [status, setStatus] = useState(
-    'Escolha seu competidor e pressione Iniciar corrida.'
-  );
+  const [statusKind, setStatusKind] = useState<
+    | 'pick'
+    | 'ready'
+    | 'countdown'
+    | 'go'
+    | 'sprintHint'
+    | 'reset'
+    | 'done'
+  >('pick');
+  const [lastPlace, setLastPlace] = useState<number>(1);
   const [result, setResult] = useState<RaceResult | null>(null);
 
   const rafRef = useRef<number | null>(null);
@@ -205,13 +226,13 @@ export function RaceTrackView({
     setGender(nextGender);
     setSelectedIndex(0);
     syncRunnersToSetup(nextGender, 0);
-    setStatus('Escolha seu competidor e pressione Iniciar corrida.');
+    setStatusKind('pick');
   };
 
   const handleCompetitorChange = (idx: number) => {
     setSelectedIndex(idx);
     syncRunnersToSetup(gender, idx);
-    setStatus('Competidor pronto! Pressione Iniciar corrida.');
+    setStatusKind('ready');
   };
 
   const finishRace = useCallback(() => {
@@ -238,12 +259,13 @@ export function RaceTrackView({
       racesCompleted: currentSave.racesCompleted + 1,
     });
 
+    setLastPlace(playerPlace);
     setResult({
       place: playerPlace,
       awarded,
       order: ordered,
     });
-    setStatus(`Corrida concluída! Você terminou em ${playerPlace}º lugar.`);
+    setStatusKind('done');
     if (soundRef.current) playFinishSound();
   }, [onUpdateRaceSave, stopLoop]);
 
@@ -315,8 +337,8 @@ export function RaceTrackView({
         }
       }
 
-      // Safety cap at 30s
-      if (elapsedRef.current > 30) {
+      // Safety cap at 90s for the 20m track
+      if (elapsedRef.current > 90) {
         nextRunners.forEach((r) => {
           if (!r.done) {
             r.done = true;
@@ -358,7 +380,7 @@ export function RaceTrackView({
     setSprintHeld(false);
     setRaceActive(false);
     setCountdown(3);
-    setStatus('Atenção... prepare o dedo em Acelerar!');
+    setStatusKind('countdown');
     if (soundRef.current) playCountdownBeep();
 
     const stepCountdown = (value: number) => {
@@ -370,9 +392,9 @@ export function RaceTrackView({
           750
         );
       } else {
-        setCountdown('JÁ!');
+        setCountdown('GO');
         setRaceActive(true);
-        setStatus('JÁ! Segure Acelerar para ganhar velocidade.');
+        setStatusKind('go');
         if (soundRef.current) playRaceStartSound();
         rafRef.current = window.requestAnimationFrame(stepLoop);
         countdownTimerRef.current = window.setTimeout(() => {
@@ -387,7 +409,7 @@ export function RaceTrackView({
 
   const resetRace = useCallback(() => {
     syncRunnersToSetup(gender, selectedIndex);
-    setStatus('Corrida reiniciada. Prepare-se para a largada!');
+    setStatusKind('reset');
   }, [gender, selectedIndex, syncRunnersToSetup]);
 
   useEffect(() => {
@@ -416,7 +438,7 @@ export function RaceTrackView({
         sprintRef.current = true;
         setSprintHeld(true);
         if (!accelRef.current) {
-          setStatus('Segure Acelerar junto com Sprint para usar o impulso!');
+          setStatusKind('sprintHint');
         }
       }
     };
@@ -491,12 +513,51 @@ export function RaceTrackView({
 
   const resultTitle =
     result?.place === 1
-      ? 'Você venceu!'
+      ? isEn
+        ? 'You won!'
+        : 'Você venceu!'
       : result?.place === 2
-      ? 'Ótima corrida!'
+      ? isEn
+        ? 'Great race!'
+        : 'Ótima corrida!'
       : result?.place === 3
-      ? 'Boa disputa!'
+      ? isEn
+        ? 'Close finish!'
+        : 'Boa disputa!'
+      : isEn
+      ? 'Race finished!'
       : 'Corrida concluída!';
+
+  const statusText =
+    statusKind === 'ready'
+      ? isEn
+        ? 'Runner ready! Press Start race.'
+        : 'Competidor pronto! Pressione Iniciar corrida.'
+      : statusKind === 'countdown'
+      ? isEn
+        ? 'Get ready... put your thumb on Accelerate!'
+        : 'Atenção... prepare o dedo em Acelerar!'
+      : statusKind === 'go'
+      ? isEn
+        ? 'GO! Hold Accelerate to build speed.'
+        : 'JÁ! Segure Acelerar para ganhar velocidade.'
+      : statusKind === 'sprintHint'
+      ? isEn
+        ? 'Hold Accelerate together with Sprint to boost!'
+        : 'Segure Acelerar junto com Sprint para usar o impulso!'
+      : statusKind === 'reset'
+      ? isEn
+        ? 'Race reset. Get ready at the start line!'
+        : 'Corrida reiniciada. Prepare-se para a largada!'
+      : statusKind === 'done'
+      ? isEn
+        ? `Race finished! You placed ${formatOrdinal(lastPlace, 'en')}.`
+        : `Corrida concluída! Você terminou em ${lastPlace}º lugar.`
+      : isEn
+      ? 'Pick your runner and press Start race.'
+      : 'Escolha seu competidor e pressione Iniciar corrida.';
+
+  const localizedTrack = trackText[currentTrack.id];
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 md:pt-9">
@@ -504,10 +565,12 @@ export function RaceTrackView({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-semibold text-[var(--accent)]">
-            Corrida de Pista · Desafio de 5 metros
+            {isEn
+              ? 'Track Race · 20-meter dash'
+              : 'Corrida de Pista · Desafio de 20 metros'}
           </p>
           <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
-            Pista de Corrida
+            {isEn ? 'Race Track' : 'Pista de Corrida'}
           </h1>
         </div>
         <div className="flex items-center gap-3">
@@ -526,7 +589,13 @@ export function RaceTrackView({
             ) : (
               <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {soundEnabled ? 'Som ligado' : 'Som desligado'}
+            {isEn
+              ? soundEnabled
+                ? 'Sound on'
+                : 'Sound off'
+              : soundEnabled
+              ? 'Som ligado'
+              : 'Som desligado'}
           </button>
           <button
             type="button"
@@ -534,14 +603,14 @@ export function RaceTrackView({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Início
+            {isEn ? 'Home' : 'Início'}
           </button>
         </div>
       </div>
 
       {/* Setup bar */}
       <section
-        aria-label="Configuração da corrida"
+        aria-label={isEn ? 'Race setup' : 'Configuração da corrida'}
         className="mt-6 rounded-3xl bg-[var(--surface)] p-5 shadow-[0_10px_28px_rgba(22,59,41,0.07)] sm:p-6"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -550,7 +619,7 @@ export function RaceTrackView({
               htmlFor="race-gender"
               className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]"
             >
-              Tipo de competição
+              {isEn ? 'Competition' : 'Tipo de competição'}
             </label>
             <select
               id="race-gender"
@@ -561,8 +630,12 @@ export function RaceTrackView({
               }
               className="w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <option value="girls">Competição feminina</option>
-              <option value="boys">Competição masculina</option>
+              <option value="girls">
+                {isEn ? "Women's race" : 'Competição feminina'}
+              </option>
+              <option value="boys">
+                {isEn ? "Men's race" : 'Competição masculina'}
+              </option>
             </select>
           </div>
 
@@ -571,7 +644,7 @@ export function RaceTrackView({
               htmlFor="race-track"
               className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]"
             >
-              Tipo de pista
+              {isEn ? 'Track type' : 'Tipo de pista'}
             </label>
             <select
               id="race-track"
@@ -580,11 +653,14 @@ export function RaceTrackView({
               onChange={(e) => setTrackType(e.target.value as TrackType)}
               className="w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {TRACKS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label} — {t.surfaceNote}
-                </option>
-              ))}
+              {TRACKS.map((t) => {
+                const tr = trackText[t.id];
+                return (
+                  <option key={t.id} value={t.id}>
+                    {tr.label} — {tr.surfaceNote}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -593,7 +669,7 @@ export function RaceTrackView({
               htmlFor="race-player"
               className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]"
             >
-              Seu competidor
+              {isEn ? 'Your runner' : 'Seu competidor'}
             </label>
             <select
               id="race-player"
@@ -604,7 +680,7 @@ export function RaceTrackView({
             >
               {competitorsList.map((c, i) => (
                 <option key={c.name} value={i}>
-                  {c.name} ({c.style})
+                  {c.name} ({styleText[c.style].label})
                 </option>
               ))}
             </select>
@@ -614,7 +690,7 @@ export function RaceTrackView({
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {competitorsList.map((person, idx) => {
             const isActive = idx === selectedIndex;
-            const styleInfo = RUNNER_STYLES[person.style];
+            const styleInfo = styleText[person.style];
             return (
               <button
                 key={person.name}
@@ -650,7 +726,7 @@ export function RaceTrackView({
                     {person.name}
                   </div>
                   <div className="mt-0.5 truncate text-[11px] font-semibold text-[var(--accent)]">
-                    {person.style}
+                    {styleInfo.label}
                   </div>
                   <div className="truncate text-[11px] text-[var(--ink-muted)]">
                     {styleInfo.description}
@@ -669,11 +745,11 @@ export function RaceTrackView({
             <div className="flex items-center gap-2">
               <Flag className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
               <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                Arena de corrida
+                {isEn ? 'Race arena' : 'Arena de corrida'}
               </h2>
             </div>
             <span className="text-xs font-semibold text-[var(--ink-muted)]">
-              {currentTrack.label} · {currentTrack.surfaceNote}
+              {localizedTrack.label} · {localizedTrack.surfaceNote}
             </span>
           </div>
 
@@ -727,11 +803,11 @@ export function RaceTrackView({
               aria-hidden="true"
               className="absolute inset-x-0 top-[62px] flex justify-around px-6 text-[10px] font-bold text-[#f7f4e4] opacity-90 sm:top-[94px] sm:px-8 sm:text-[11px]"
             >
-              <span>SAÍDA</span>
+              <span>{isEn ? 'START' : 'SAÍDA'}</span>
               <span>·</span>
-              <span>5 METROS</span>
+              <span>{isEn ? '20 METERS' : '20 METROS'}</span>
               <span>·</span>
-              <span>CHEGADA</span>
+              <span>{isEn ? 'FINISH' : 'CHEGADA'}</span>
             </div>
 
             {/* Running Track */}
@@ -767,12 +843,12 @@ export function RaceTrackView({
                 className="track-checker absolute inset-y-0 right-[8%] w-2.5 shadow-[0_0_12px_rgba(255,255,255,0.65)]"
               />
 
-              {/* Subtle meter distance markers (1m - 4m) */}
+              {/* Subtle meter distance markers (5m, 10m, 15m) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 left-[7%] right-[8%]"
               >
-                {[1, 2, 3, 4].map((meter) => (
+                {[5, 10, 15].map((meter) => (
                   <div
                     key={meter}
                     className="absolute inset-y-0 border-l border-dashed border-white/25"
@@ -829,7 +905,7 @@ export function RaceTrackView({
                               showSprintBoost ? 'bg-[#d99b16]' : 'bg-[#124d30]'
                             }`}
                           >
-                            {showSprintBoost ? 'SPRINT' : 'VOCÊ'}
+                            {showSprintBoost ? 'SPRINT' : isEn ? 'YOU' : 'VOCÊ'}
                           </span>
                         ) : null}
                         <div className="h-[52px] w-[54px] sm:h-[68px] sm:w-[72px]">
@@ -850,7 +926,7 @@ export function RaceTrackView({
                 })}
               </div>
 
-              {/* Countdown overlay (3 - 2 - 1 - JÁ!) */}
+              {/* Countdown overlay (3 - 2 - 1 - GO!/JÁ!) */}
               {countdown !== null ? (
                 <div
                   aria-live="assertive"
@@ -859,12 +935,12 @@ export function RaceTrackView({
                   <div
                     key={String(countdown)}
                     className={`animate-countdown-pop font-display flex h-24 w-24 items-center justify-center rounded-full text-4xl font-extrabold shadow-[0_14px_34px_rgba(11,30,20,0.42)] ring-4 sm:h-28 sm:w-28 sm:text-5xl ${
-                      countdown === 'JÁ!'
+                      countdown === 'GO'
                         ? 'bg-[#1f7a4c] text-white ring-[#f6da7e]'
                         : 'bg-[#fcfbf7] text-[#163b29] ring-[#f2c652]'
                     }`}
                   >
-                    {countdown}
+                    {countdown === 'GO' ? (isEn ? 'GO!' : 'JÁ!') : countdown}
                   </div>
                 </div>
               ) : null}
@@ -872,8 +948,8 @@ export function RaceTrackView({
 
             {/* Bottom turf strip */}
             <div className="absolute inset-x-4 bottom-2 flex items-center justify-between text-[11px] font-semibold text-[#e6f7e7]">
-              <span>Saída · 0 m</span>
-              <span>Chegada · 5 m</span>
+              <span>{isEn ? 'Start · 0 m' : 'Saída · 0 m'}</span>
+              <span>{isEn ? 'Finish · 20 m' : 'Chegada · 20 m'}</span>
             </div>
           </div>
 
@@ -881,26 +957,26 @@ export function RaceTrackView({
           <div className="grid grid-cols-3 divide-x divide-[var(--line)] border-b border-[var(--line)] bg-[var(--surface-pure)] py-3.5 text-center tabular-nums">
             <div className="px-2">
               <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
-                Distância
+                {isEn ? 'Distance' : 'Distância'}
               </div>
               <div className="font-display mt-0.5 text-xl font-extrabold text-[var(--ink)] sm:text-2xl">
-                {formatPtNumber(player?.distance ?? 0, 2)} m
+                {formatDecimal(player?.distance ?? 0, 2, lang)} m
               </div>
             </div>
             <div className="px-2">
               <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
-                Tempo
+                {isEn ? 'Time' : 'Tempo'}
               </div>
               <div className="font-display mt-0.5 text-xl font-extrabold text-[var(--ink)] sm:text-2xl">
-                {formatPtNumber(player?.time ?? elapsed, 2)} s
+                {formatDecimal(player?.time ?? elapsed, 2, lang)} s
               </div>
             </div>
             <div className="px-2">
               <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
-                Velocidade
+                {isEn ? 'Speed' : 'Velocidade'}
               </div>
               <div className="font-display mt-0.5 text-xl font-extrabold text-[var(--ink)] sm:text-2xl">
-                {formatPtNumber(player?.speed ?? 0, 1)}
+                {formatDecimal(player?.speed ?? 0, 1, lang)}
               </div>
             </div>
           </div>
@@ -910,11 +986,17 @@ export function RaceTrackView({
             <div className="mb-1.5 flex items-center justify-between text-xs font-semibold tabular-nums">
               <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
                 <Zap className="h-3.5 w-3.5 text-[#b88412]" aria-hidden="true" />
-                Energia
+                {isEn ? 'Energy' : 'Energia'}
               </span>
               <span className="text-[var(--ink-muted)]">
                 {Math.round(player?.energy ?? 100)}%{' '}
-                {(player?.energy ?? 100) < 25 ? '· Baixa' : '· Pronta'}
+                {(player?.energy ?? 100) < 25
+                  ? isEn
+                    ? '· Low'
+                    : '· Baixa'
+                  : isEn
+                  ? '· Ready'
+                  : '· Pronta'}
               </span>
             </div>
             <div className="h-3 w-full overflow-hidden rounded-full bg-[#e3ebe4] dark:bg-[#23382d]">
@@ -938,7 +1020,13 @@ export function RaceTrackView({
                 className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {isCountingDown ? 'Preparando...' : 'Iniciar corrida'}
+                {isCountingDown
+                  ? isEn
+                    ? 'Get ready...'
+                    : 'Preparando...'
+                  : isEn
+                  ? 'Start race'
+                  : 'Iniciar corrida'}
               </button>
               <button
                 type="button"
@@ -946,7 +1034,7 @@ export function RaceTrackView({
                 className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--surface-pure)] px-4 py-3 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
               >
                 <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Reiniciar
+                {isEn ? 'Reset' : 'Reiniciar'}
               </button>
             </div>
 
@@ -976,11 +1064,17 @@ export function RaceTrackView({
                 style={{ touchAction: 'none' }}
               >
                 <span className="font-display text-base font-extrabold">
-                  Acelerar
+                  {isEn ? 'Accelerate' : 'Acelerar'}
                 </span>
                 <span className="text-[11px] font-medium text-white/85">
-                  <span className="sm:hidden">Segure</span>
-                  <span className="hidden sm:inline">Segure para correr · Espaço ou →</span>
+                  <span className="sm:hidden">
+                    {isEn ? 'Hold' : 'Segure'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {isEn
+                      ? 'Hold to run · Space or →'
+                      : 'Segure para correr · Espaço ou →'}
+                  </span>
                 </span>
               </button>
 
@@ -993,9 +1087,7 @@ export function RaceTrackView({
                   sprintRef.current = true;
                   setSprintHeld(true);
                   if (!accelRef.current) {
-                    setStatus(
-                      'Segure Acelerar junto com Sprint para usar o impulso!'
-                    );
+                    setStatusKind('sprintHint');
                   }
                 }}
                 onPointerUp={() => {
@@ -1017,8 +1109,14 @@ export function RaceTrackView({
                   Sprint
                 </span>
                 <span className="text-[11px] font-semibold opacity-80">
-                  <span className="sm:hidden">Impulso</span>
-                  <span className="hidden sm:inline">Impulso junto com Acelerar · Shift ou ↑</span>
+                  <span className="sm:hidden">
+                    {isEn ? 'Boost' : 'Impulso'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {isEn
+                      ? 'Boost with Accelerate · Shift or ↑'
+                      : 'Impulso junto com Acelerar · Shift ou ↑'}
+                  </span>
                 </span>
               </button>
             </div>
@@ -1027,7 +1125,7 @@ export function RaceTrackView({
               aria-live="polite"
               className="mt-4 min-h-[1.5rem] text-center text-sm font-medium text-[var(--ink-muted)]"
             >
-              {status}
+              {statusText}
             </p>
           </div>
         </section>
@@ -1041,7 +1139,7 @@ export function RaceTrackView({
                 aria-hidden="true"
               />
               <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                Classificação ao vivo
+                {isEn ? 'Live standings' : 'Classificação ao vivo'}
               </h2>
             </div>
 
@@ -1069,13 +1167,13 @@ export function RaceTrackView({
                       }`}
                     >
                       {r.person.name}
-                      {r.isPlayer ? ' (Você)' : ''}
+                      {r.isPlayer ? (isEn ? ' (You)' : ' (Você)') : ''}
                     </span>
                   </div>
                   <span className="shrink-0 text-xs font-semibold text-[var(--ink-muted)]">
                     {r.done && r.time !== null
-                      ? `${formatPtNumber(r.time, 2)} s`
-                      : `${formatPtNumber(r.distance, 2)} m`}
+                      ? `${formatDecimal(r.time, 2, lang)} s`
+                      : `${formatDecimal(r.distance, 2, lang)} m`}
                   </span>
                 </div>
               ))}
@@ -1086,10 +1184,12 @@ export function RaceTrackView({
             <div className="flex items-end justify-between gap-2 border-b border-[var(--line)] pb-3">
               <div>
                 <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                  Loja de acessórios
+                  {isEn ? 'Accessory shop' : 'Loja de acessórios'}
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Compre e equipe no seu corredor
+                  {isEn
+                    ? 'Buy and equip on your runner'
+                    : 'Compre e equipe no seu corredor'}
                 </p>
               </div>
               <div className="text-right tabular-nums">
@@ -1097,7 +1197,7 @@ export function RaceTrackView({
                   {raceSave.points}
                 </div>
                 <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  pontos
+                  {isEn ? 'points' : 'pontos'}
                 </div>
               </div>
             </div>
@@ -1125,10 +1225,16 @@ export function RaceTrackView({
                       </span>
                       <div className="min-w-0">
                         <div className="truncate text-xs font-bold text-[var(--ink)]">
-                          {item.name}
+                          {accText[item.id] ?? item.name}
                         </div>
                         <div className="text-[11px] text-[var(--ink-muted)] tabular-nums">
-                          {owned ? 'Desbloqueado' : `${item.price} pontos`}
+                          {owned
+                            ? isEn
+                              ? 'Unlocked'
+                              : 'Desbloqueado'
+                            : isEn
+                            ? `${item.price} points`
+                            : `${item.price} pontos`}
                         </div>
                       </div>
                     </div>
@@ -1145,7 +1251,17 @@ export function RaceTrackView({
                           : 'bg-[var(--gold-soft)] text-[#78530b] hover:opacity-90 dark:text-[#f5cf6e]'
                       }`}
                     >
-                      {equipped ? 'Usando' : owned ? 'Usar' : 'Comprar'}
+                      {isEn
+                        ? equipped
+                          ? 'Equipped'
+                          : owned
+                          ? 'Equip'
+                          : 'Buy'
+                        : equipped
+                        ? 'Usando'
+                        : owned
+                        ? 'Usar'
+                        : 'Comprar'}
                     </button>
                   </div>
                 );
@@ -1209,21 +1325,32 @@ export function RaceTrackView({
               {resultTitle}
             </h2>
             <p className="relative mt-1.5 text-sm text-[var(--ink-muted)] tabular-nums">
-              Você terminou em <strong>{result.place}º lugar</strong> e ganhou{' '}
-              <strong>{result.awarded} pontos</strong>.
+              {isEn ? (
+                <>
+                  You finished in{' '}
+                  <strong>{formatOrdinal(result.place, 'en')} place</strong> and
+                  earned <strong>{result.awarded} points</strong>.
+                </>
+              ) : (
+                <>
+                  Você terminou em <strong>{result.place}º lugar</strong> e
+                  ganhou <strong>{result.awarded} pontos</strong>.
+                </>
+              )}
             </p>
 
             {/* Podium with runner avatars */}
             <div className="relative mt-5 flex items-end justify-center gap-2.5 sm:gap-3">
               {[
-                { idx: 1, label: '2º', height: 'h-16', bg: 'bg-[#dde5e9]', text: 'text-[#31424c]' },
-                { idx: 0, label: '1º', height: 'h-24', bg: 'bg-[#f6da7e]', text: 'text-[#6e4a07]' },
-                { idx: 2, label: '3º', height: 'h-14', bg: 'bg-[#e6c3a4]', text: 'text-[#5b361a]' },
+                { idx: 1, place: 2, height: 'h-16', bg: 'bg-[#dde5e9]', text: 'text-[#31424c]' },
+                { idx: 0, place: 1, height: 'h-24', bg: 'bg-[#f6da7e]', text: 'text-[#6e4a07]' },
+                { idx: 2, place: 3, height: 'h-14', bg: 'bg-[#e6c3a4]', text: 'text-[#5b361a]' },
               ].map((slot) => {
                 const runner = result.order[slot.idx];
+                const slotLabel = formatOrdinal(slot.place, lang);
                 return (
                   <div
-                    key={slot.label}
+                    key={slot.place}
                     className="flex w-24 flex-col items-center"
                   >
                     {runner ? (
@@ -1244,7 +1371,7 @@ export function RaceTrackView({
                       className={`flex w-full flex-col items-center justify-between rounded-t-2xl px-2 py-2 ${slot.height} ${slot.bg} ${slot.text}`}
                     >
                       <span className="font-display text-lg font-extrabold leading-none">
-                        {slot.label}
+                        {slotLabel}
                       </span>
                       <span className="w-full truncate text-xs font-bold">
                         {runner?.person.name ?? '—'}
@@ -1269,11 +1396,11 @@ export function RaceTrackView({
                         : 'font-medium text-[var(--ink)]'
                     }
                   >
-                    {i + 1}º · {r.person.name}
-                    {r.isPlayer ? ' (Você)' : ''}
+                    {formatOrdinal(i + 1, lang)} · {r.person.name}
+                    {r.isPlayer ? (isEn ? ' (You)' : ' (Você)') : ''}
                   </span>
                   <span className="font-semibold text-[var(--ink-muted)]">
-                    {formatPtNumber(r.time ?? 0, 2)} s
+                    {formatDecimal(r.time ?? 0, 2, lang)} s
                   </span>
                 </div>
               ))}
@@ -1285,14 +1412,14 @@ export function RaceTrackView({
                 onClick={startRace}
                 className="cursor-pointer whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
               >
-                Nova corrida
+                {isEn ? 'Race again' : 'Nova corrida'}
               </button>
               <button
                 type="button"
                 onClick={() => setResult(null)}
                 className="cursor-pointer whitespace-nowrap rounded-xl bg-[var(--accent-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[#d5ebd9]"
               >
-                Ver pista e loja
+                {isEn ? 'View track & shop' : 'Ver pista e loja'}
               </button>
             </div>
           </div>

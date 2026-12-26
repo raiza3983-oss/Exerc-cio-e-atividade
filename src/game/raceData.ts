@@ -1,7 +1,15 @@
 export type CompetitionGender = 'girls' | 'boys';
 export type TrackType = 'stadium' | 'dirt' | 'pro';
 export type RunnerStyle = 'Veloz' | 'Resistente' | 'Explosivo' | 'Equilibrado';
-export type HairType = 'long' | 'straight' | 'curly' | 'coily';
+export type HairType =
+  | 'long'
+  | 'straight'
+  | 'curly'
+  | 'coily'
+  | 'short'
+  | 'fade'
+  | 'spiky'
+  | 'short_curly';
 
 export interface Competitor {
   name: string;
@@ -9,6 +17,7 @@ export interface Competitor {
   hair: string;
   style: RunnerStyle;
   hairType: HairType;
+  gender?: CompetitionGender;
   shirtColor?: string;
   pantsColor?: string;
   shoeColor?: string;
@@ -77,10 +86,10 @@ export const COMPETITORS: Record<CompetitionGender, Competitor[]> = {
     { name: 'Júlia', skin: '#d79a70', hair: '#38251f', style: 'Equilibrado', hairType: 'coily' },
   ],
   boys: [
-    { name: 'Miguel', skin: '#a96743', hair: '#282027', style: 'Veloz', hairType: 'curly' },
-    { name: 'Davi', skin: '#e8b98e', hair: '#5a3426', style: 'Resistente', hairType: 'straight' },
-    { name: 'Arthur', skin: '#75452f', hair: '#17151a', style: 'Explosivo', hairType: 'coily' },
-    { name: 'Gabriel', skin: '#d79a70', hair: '#38251f', style: 'Equilibrado', hairType: 'long' },
+    { name: 'Miguel', skin: '#a96743', hair: '#231c21', style: 'Veloz', hairType: 'spiky', gender: 'boys' },
+    { name: 'Davi', skin: '#e8b98e', hair: '#4a2b1f', style: 'Resistente', hairType: 'short', gender: 'boys' },
+    { name: 'Arthur', skin: '#75452f', hair: '#17151a', style: 'Explosivo', hairType: 'fade', gender: 'boys' },
+    { name: 'Gabriel', skin: '#d79a70', hair: '#30201a', style: 'Equilibrado', hairType: 'short_curly', gender: 'boys' },
   ],
 };
 
@@ -134,7 +143,7 @@ export const ACCESSORIES: AccessoryItem[] = [
   { id: 9, name: 'Óculos brilhantes', price: 8, kind: 'glasses_shine' },
 ];
 
-export const RACE_DISTANCE_METERS = 5;
+export const RACE_DISTANCE_METERS = 20;
 export const PLACE_POINTS = [10, 5, 2, 0] as const;
 
 const SAVE_KEY = 'exercicioCorridaSave';

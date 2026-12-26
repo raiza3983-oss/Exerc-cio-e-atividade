@@ -9,6 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { CardIllustration } from '../game/CardIllustration';
 import { CATEGORIES, CATEGORY_MAP, CategoryId } from '../game/categories';
 import { ProgressMap } from '../game/progress';
@@ -18,8 +19,9 @@ import {
   playMatchSound,
   playMismatchSound,
   playVictorySound,
-  speakPortuguese,
+  speakText,
 } from '../game/sound';
+import { CATEGORY_TRANSLATIONS } from '../i18n/translations';
 
 interface DeckCard {
   uid: string;
@@ -67,6 +69,9 @@ export function MemoryGameView({
   onRecordWin,
   onGoHome,
 }: MemoryGameViewProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  const catText = CATEGORY_TRANSLATIONS[lang];
   const [deck, setDeck] = useState<DeckCard[]>(() =>
     buildShuffledDeck(selectedCategory)
   );
@@ -76,8 +81,11 @@ export function MemoryGameView({
   const [mismatchUids, setMismatchUids] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const [isLocked, setIsLocked] = useState(false);
-  const [feedback, setFeedback] = useState<{ text: string; tone: FeedbackTone }>({
-    text: 'Encontre os pares iguais!',
+  const [feedbackKey, setFeedbackKey] = useState<{
+    kind: 'start' | 'match' | 'retry' | 'victory';
+    tone: FeedbackTone;
+  }>({
+    kind: 'start',
     tone: 'neutral',
   });
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -113,7 +121,7 @@ export function MemoryGameView({
       setElapsedSeconds(0);
       setHasStarted(false);
       startedAtRef.current = null;
-      setFeedback({ text: 'Encontre os pares iguais!', tone: 'neutral' });
+      setFeedbackKey({ kind: 'start', tone: 'neutral' });
     },
     [clearPendingTimeout]
   );
@@ -153,8 +161,11 @@ export function MemoryGameView({
       startedAtRef.current = Date.now();
     }
 
+    const cardDisplayLabel =
+      catText[selectedCategory]?.items[card.type] ?? card.label;
+
     if (soundEnabled) playFlipSound();
-    if (speechEnabled) speakPortuguese(card.label);
+    if (speechEnabled) speakText(cardDisplayLabel, lang);
 
     const nextFlipped = [...flippedUids, card.uid];
     setFlippedUids(nextFlipped);
@@ -183,22 +194,16 @@ export function MemoryGameView({
           );
         }
         onRecordWin(selectedCategory, nextMoves);
-        setFeedback({
-          text: 'Parabéns! Você encontrou todos os pares!',
-          tone: 'victory',
-        });
+        setFeedbackKey({ kind: 'victory', tone: 'victory' });
         if (soundEnabled) playVictorySound();
       } else {
-        setFeedback({
-          text: 'Muito bem! Você encontrou um par!',
-          tone: 'success',
-        });
+        setFeedbackKey({ kind: 'match', tone: 'success' });
         if (soundEnabled) playMatchSound();
       }
     } else {
       setIsLocked(true);
       setMismatchUids([firstCard.uid, card.uid]);
-      setFeedback({ text: 'Quase! Tente novamente.', tone: 'retry' });
+      setFeedbackKey({ kind: 'retry', tone: 'retry' });
       if (soundEnabled) playMismatchSound();
 
       timeoutRef.current = window.setTimeout(() => {
@@ -221,21 +226,40 @@ export function MemoryGameView({
     }));
   }, []);
 
+  const feedbackText =
+    feedbackKey.kind === 'victory'
+      ? isEn
+        ? 'Congratulations! You found all pairs!'
+        : 'Parabéns! Você encontrou todos os pares!'
+      : feedbackKey.kind === 'match'
+      ? isEn
+        ? 'Great job! You found a pair!'
+        : 'Muito bem! Você encontrou um par!'
+      : feedbackKey.kind === 'retry'
+      ? isEn
+        ? 'Almost! Try again.'
+        : 'Quase! Tente novamente.'
+      : isEn
+      ? 'Find the matching pairs!'
+      : 'Encontre os pares iguais!';
+
   return (
     <div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 md:pt-10">
       <div className="rounded-3xl bg-[var(--surface)] px-4 py-6 shadow-[0_12px_34px_rgba(22,59,41,0.08)] sm:px-8 sm:py-8">
         <div className="text-center">
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
-            Jogo da Memória
+            {isEn ? 'Memory Game' : 'Jogo da Memória'}
           </h1>
           <p className="mt-1.5 text-sm text-[var(--ink-muted)] sm:text-base">
-            Escolha uma categoria e encontre os seis pares iguais.
+            {isEn
+              ? 'Choose a category and match all six pairs.'
+              : 'Escolha uma categoria e encontre os seis pares iguais.'}
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="Categorias do jogo"
+          aria-label={isEn ? 'Game categories' : 'Categorias do jogo'}
           className="mt-6 flex flex-wrap justify-center gap-2"
         >
           {CATEGORIES.map((category) => {
@@ -254,7 +278,7 @@ export function MemoryGameView({
                     : 'bg-[var(--surface-pure)] text-[var(--ink)] ring-1 ring-[var(--line)] hover:bg-[var(--accent-soft)]'
                 }`}
               >
-                {category.shortLabel}
+                {catText[category.id].label}
                 {isCompleted ? (
                   <Check
                     className={`h-3.5 w-3.5 ${
@@ -271,15 +295,18 @@ export function MemoryGameView({
         <div className="mt-6 flex flex-col items-center justify-between gap-4 border-y border-[var(--line)] py-3.5 sm:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-semibold text-[var(--ink)] tabular-nums">
             <span>
-              Jogadas: <strong className="font-bold">{moves}</strong>
+              {isEn ? 'Moves:' : 'Jogadas:'}{' '}
+              <strong className="font-bold">{moves}</strong>
             </span>
             <span aria-hidden="true" className="text-[var(--line)]">
               ·
             </span>
             <span>
-              Pares:{' '}
+              {isEn ? 'Pairs:' : 'Pares:'}{' '}
               <strong className="font-bold">
-                {pairsFound} de {activeMeta.items.length}
+                {isEn
+                  ? `${pairsFound} of ${activeMeta.items.length}`
+                  : `${pairsFound} de ${activeMeta.items.length}`}
               </strong>
             </span>
             {currentRecord !== undefined ? (
@@ -288,7 +315,8 @@ export function MemoryGameView({
                   ·
                 </span>
                 <span className="text-[var(--ink-muted)]">
-                  Recorde: <strong className="text-[var(--ink)]">{currentRecord}</strong>
+                  {isEn ? 'Best:' : 'Recorde:'}{' '}
+                  <strong className="text-[var(--ink)]">{currentRecord}</strong>
                 </span>
               </>
             ) : null}
@@ -310,7 +338,13 @@ export function MemoryGameView({
               ) : (
                 <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {soundEnabled ? 'Som ligado' : 'Som desligado'}
+              {isEn
+                ? soundEnabled
+                  ? 'Sound on'
+                  : 'Sound off'
+                : soundEnabled
+                ? 'Som ligado'
+                : 'Som desligado'}
             </button>
 
             <button
@@ -330,7 +364,13 @@ export function MemoryGameView({
               }`}
             >
               <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              {speechEnabled ? 'Fala ligada' : 'Ler carta'}
+              {isEn
+                ? speechEnabled
+                  ? 'Speech on'
+                  : 'Read card'
+                : speechEnabled
+                ? 'Fala ligada'
+                : 'Ler carta'}
             </button>
           </div>
         </div>
@@ -338,19 +378,19 @@ export function MemoryGameView({
         <div
           aria-live="polite"
           className={`mt-4 flex min-h-[2rem] items-center justify-center gap-2 text-center text-sm font-semibold sm:text-base ${
-            feedback.tone === 'success' || feedback.tone === 'victory'
+            feedbackKey.tone === 'success' || feedbackKey.tone === 'victory'
               ? 'text-[var(--accent)]'
-              : feedback.tone === 'retry'
+              : feedbackKey.tone === 'retry'
               ? 'text-[var(--rose)]'
               : 'text-[var(--ink-muted)]'
           }`}
         >
-          {feedback.tone === 'victory' ? (
+          {feedbackKey.tone === 'victory' ? (
             <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
-          ) : feedback.tone === 'success' ? (
+          ) : feedbackKey.tone === 'success' ? (
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : null}
-          <span>{feedback.text}</span>
+          <span>{feedbackText}</span>
         </div>
 
         <div
@@ -361,6 +401,8 @@ export function MemoryGameView({
             const isMatched = matchedUids.includes(card.uid);
             const isFlipped = flippedUids.includes(card.uid) || isMatched;
             const isMismatch = mismatchUids.includes(card.uid);
+            const displayLabel =
+              catText[selectedCategory]?.items[card.type] ?? card.label;
 
             return (
               <div
@@ -374,9 +416,15 @@ export function MemoryGameView({
                   disabled={isMatched}
                   aria-label={
                     isMatched
-                      ? `${card.label} — par encontrado`
+                      ? isEn
+                        ? `${displayLabel} — pair matched`
+                        : `${displayLabel} — par encontrado`
                       : isFlipped
-                      ? `${card.label} — carta aberta`
+                      ? isEn
+                        ? `${displayLabel} — card open`
+                        : `${displayLabel} — carta aberta`
+                      : isEn
+                      ? `Closed card ${index + 1}`
                       : `Carta fechada ${index + 1}`
                   }
                   className="group relative h-full w-full cursor-pointer disabled:cursor-default"
@@ -419,13 +467,13 @@ export function MemoryGameView({
                       <div className="min-h-0 flex-1 w-full">
                         <CardIllustration
                           type={card.type}
-                          label={card.label}
+                          label={displayLabel}
                           tileBg={activeMeta.tileBg}
                           glyphColor={activeMeta.glyphColor}
                         />
                       </div>
                       <span className="mt-1 block w-full truncate text-center text-[11px] font-bold leading-tight text-[#163b29] sm:text-xs">
-                        {card.label}
+                        {displayLabel}
                       </span>
                     </div>
                   </div>
@@ -459,11 +507,19 @@ export function MemoryGameView({
             </div>
             <div className="relative">
               <p className="font-display text-2xl font-extrabold text-[var(--ink)]">
-                Muito bem! Categoria concluída
+                {isEn
+                  ? 'Well done! Category complete'
+                  : 'Muito bem! Categoria concluída'}
               </p>
               <p className="mt-1.5 text-sm font-medium text-[var(--ink-muted)] tabular-nums">
-                {moves} jogadas · {elapsedSeconds}s
-                {isNewRecord ? ' · Novo recorde!' : ''}
+                {isEn
+                  ? `${moves} moves · ${elapsedSeconds}s`
+                  : `${moves} jogadas · ${elapsedSeconds}s`}
+                {isNewRecord
+                  ? isEn
+                    ? ' · New best!'
+                    : ' · Novo recorde!'
+                  : ''}
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -472,14 +528,14 @@ export function MemoryGameView({
                   className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-white"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  Jogar novamente
+                  {isEn ? 'Play again' : 'Jogar novamente'}
                 </button>
                 <button
                   type="button"
                   onClick={() => onSelectCategory(nextCategoryId)}
                   className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
                 >
-                  Próxima categoria
+                  {isEn ? 'Next category' : 'Próxima categoria'}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -494,7 +550,7 @@ export function MemoryGameView({
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:opacity-90"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            Recomeçar
+            {isEn ? 'Restart' : 'Recomeçar'}
           </button>
           <button
             type="button"
@@ -502,7 +558,7 @@ export function MemoryGameView({
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Voltar ao início
+            {isEn ? 'Back to home' : 'Voltar ao início'}
           </button>
         </div>
       </div>

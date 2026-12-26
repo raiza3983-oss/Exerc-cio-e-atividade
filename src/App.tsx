@@ -10,12 +10,14 @@ import { MobileTabBar } from './components/MobileTabBar';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { RaceTrackView } from './components/RaceTrackView';
 import { Screen, TopBar } from './components/TopBar';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { CategoryId } from './game/categories';
 import { loadProgress, ProgressMap, recordCategoryWin } from './game/progress';
 import { loadRaceSave, RaceSave, saveRaceData } from './game/raceData';
 
 function AppContent() {
+  const { lang } = useLanguage();
   const [screen, setScreen] = useState<Screen>('home');
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryId>('Natureza e plantas');
@@ -85,7 +87,9 @@ function AppContent() {
       </main>
 
       <footer className="hidden border-t border-[var(--line)] py-6 text-center text-xs text-[var(--ink-muted)] md:block">
-        EXERCÍCIO E ATIVIDADE · Aprender brincando
+        {lang === 'en'
+          ? 'EXERCISE & ACTIVITY · Learning through play'
+          : 'EXERCÍCIO E ATIVIDADE · Aprender brincando'}
       </footer>
 
       <MobileTabBar
@@ -103,7 +107,9 @@ function AppContent() {
 export default function App() {
   return (
     <ThemeProvider>
-      <AppContent />
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

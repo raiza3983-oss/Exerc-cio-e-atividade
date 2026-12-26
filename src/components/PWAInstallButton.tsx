@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export function PWAInstallButton() {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [showGuide, setShowGuide] = useState(false);
 
   if (isInstalled) {
@@ -19,7 +22,7 @@ export function PWAInstallButton() {
           className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent-soft)]"
         >
           <Download className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-          Instalar app
+          {isEn ? 'Install app' : 'Instalar app'}
         </button>
       ) : (
         <button
@@ -28,7 +31,7 @@ export function PWAInstallButton() {
           className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent-soft)]"
         >
           <Smartphone className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-          Adicionar ao celular
+          {isEn ? 'Add to phone' : 'Adicionar ao celular'}
         </button>
       )}
 
@@ -54,16 +57,18 @@ export function PWAInstallButton() {
                   id="pwa-guide-title"
                   className="font-display text-xl font-extrabold text-[var(--ink)]"
                 >
-                  Usar como app no celular
+                  {isEn ? 'Use as an app on your phone' : 'Usar como app no celular'}
                 </h2>
                 <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                  Adicione à tela inicial para abrir em tela cheia.
+                  {isEn
+                    ? 'Add it to your home screen to launch full screen.'
+                    : 'Adicione à tela inicial para abrir em tela cheia.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                aria-label="Fechar instruções"
+                aria-label={isEn ? 'Close instructions' : 'Fechar instruções'}
                 className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--ink)] transition-colors hover:bg-[var(--line)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -72,14 +77,41 @@ export function PWAInstallButton() {
 
             <div className="mt-4 space-y-3 rounded-2xl bg-[var(--surface)] p-4 text-sm text-[var(--ink)]">
               {isIOS ? (
+                isEn ? (
+                  <>
+                    <p>
+                      <strong>1.</strong> Tap the <strong>Share</strong> button in
+                      the Safari toolbar.
+                    </p>
+                    <p>
+                      <strong>2.</strong> Scroll down and tap{' '}
+                      <strong>Add to Home Screen</strong>.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      <strong>1.</strong> Toque no botão{' '}
+                      <strong>Compartilhar</strong> na barra do Safari.
+                    </p>
+                    <p>
+                      <strong>2.</strong> Role para baixo e toque em{' '}
+                      <strong>Adicionar à Tela de Início</strong>.
+                    </p>
+                  </>
+                )
+              ) : isEn ? (
                 <>
                   <p>
-                    <strong>1.</strong> Toque no botão{' '}
-                    <strong>Compartilhar</strong> na barra do Safari.
+                    <strong>On Android (Chrome):</strong> tap the{' '}
+                    <strong>⋮</strong> menu and choose{' '}
+                    <strong>Install app</strong> or{' '}
+                    <strong>Add to Home screen</strong>.
                   </p>
                   <p>
-                    <strong>2.</strong> Role para baixo e toque em{' '}
-                    <strong>Adicionar à Tela de Início</strong>.
+                    <strong>On iPhone (Safari):</strong> tap{' '}
+                    <strong>Share</strong> and then{' '}
+                    <strong>Add to Home Screen</strong>.
                   </p>
                 </>
               ) : (
@@ -104,7 +136,7 @@ export function PWAInstallButton() {
               onClick={() => setShowGuide(false)}
               className="mt-5 min-h-[46px] w-full cursor-pointer rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
             >
-              Entendi
+              {isEn ? 'Got it' : 'Entendi'}
             </button>
           </div>
         </div>

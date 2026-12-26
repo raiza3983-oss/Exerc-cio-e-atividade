@@ -1,4 +1,5 @@
 import { Flag, Home, Puzzle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { Screen } from './TopBar';
 
 interface MobileTabBarProps {
@@ -14,20 +15,22 @@ export function MobileTabBar({
   onOpenMemory,
   onOpenRace,
 }: MobileTabBarProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const items: Array<{
     id: Screen;
     label: string;
     onClick: () => void;
     Icon: typeof Home;
   }> = [
-    { id: 'home', label: 'Início', onClick: onGoHome, Icon: Home },
-    { id: 'memory', label: 'Memória', onClick: onOpenMemory, Icon: Puzzle },
-    { id: 'race', label: 'Corrida', onClick: onOpenRace, Icon: Flag },
+    { id: 'home', label: isEn ? 'Home' : 'Início', onClick: onGoHome, Icon: Home },
+    { id: 'memory', label: isEn ? 'Memory' : 'Memória', onClick: onOpenMemory, Icon: Puzzle },
+    { id: 'race', label: isEn ? 'Race' : 'Corrida', onClick: onOpenRace, Icon: Flag },
   ];
 
   return (
     <nav
-      aria-label="Navegação inferior móvel"
+      aria-label={isEn ? 'Mobile bottom navigation' : 'Navegação inferior móvel'}
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md md:hidden"
     >
       <div className="grid h-16 grid-cols-3 items-center">

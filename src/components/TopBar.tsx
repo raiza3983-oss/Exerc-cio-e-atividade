@@ -2,13 +2,14 @@ import { Languages, Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 
-export type Screen = 'home' | 'memory' | 'race';
+export type Screen = 'home' | 'memory' | 'race' | 'abc';
 
 interface TopBarProps {
   activeScreen: Screen;
   onGoHome: () => void;
   onOpenMemory: () => void;
   onOpenRace: () => void;
+  onOpenAbc: () => void;
 }
 
 export function TopBar({
@@ -16,6 +17,7 @@ export function TopBar({
   onGoHome,
   onOpenMemory,
   onOpenRace,
+  onOpenAbc,
 }: TopBarProps) {
   const { temaAtual, alternarTema } = useTheme();
   const { lang, toggleLang } = useLanguage();
@@ -69,6 +71,17 @@ export function TopBar({
             }`}
           >
             {isEn ? 'Race Track' : 'Pista de Corrida'}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenAbc}
+            className={`shrink-0 cursor-pointer whitespace-nowrap border-b-2 pb-0.5 text-sm font-semibold transition-colors ${
+              activeScreen === 'abc'
+                ? 'border-[var(--accent)] text-[var(--ink)]'
+                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            {isEn ? 'ABC&Number' : 'ABC&Número'}
           </button>
         </nav>
 

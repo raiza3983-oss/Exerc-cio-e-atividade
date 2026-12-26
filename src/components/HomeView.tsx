@@ -1,6 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, Flag, Puzzle, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Flag,
+  Puzzle,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { AbcNumberSave } from '../game/abcNumberData';
 import { CATEGORIES, CategoryId } from '../game/categories';
 import { ProgressMap } from '../game/progress';
 import { RaceSave } from '../game/raceData';
@@ -8,18 +16,22 @@ import { CATEGORY_TRANSLATIONS } from '../i18n/translations';
 import heroImg from '../assets/images/hero_games_equipment_1797815010711.jpg';
 import memoryImg from '../assets/images/card_memory_game_1797808187731.jpg';
 import raceImg from '../assets/images/card_running_track_1797815111630.jpg';
+import abcNumberImg from '../assets/images/card_abc_number_clean_1798278879139.jpg';
 import { PWAInstallButton } from './PWAInstallButton';
 import { PrivacyPolicyModal } from './PrivacyPolicyModal';
 
 const HERO_IMG = heroImg;
 const MEMORY_IMG = memoryImg;
 const RACE_IMG = raceImg;
+const ABC_NUMBER_IMG = abcNumberImg;
 
 interface HomeViewProps {
   progress: ProgressMap;
   raceSave: RaceSave;
+  abcSave: AbcNumberSave;
   onStartMemory: (category?: CategoryId) => void;
   onStartRace: () => void;
+  onStartAbc: () => void;
 }
 
 function ImageWithFallback({
@@ -33,7 +45,7 @@ function ImageWithFallback({
   alt: string;
   className?: string;
   fallbackLabel: string;
-  fallbackIcon: 'puzzle' | 'flag';
+  fallbackIcon: 'puzzle' | 'flag' | 'abc';
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -46,6 +58,8 @@ function ImageWithFallback({
       >
         {fallbackIcon === 'puzzle' ? (
           <Puzzle className="h-12 w-12" strokeWidth={1.75} />
+        ) : fallbackIcon === 'abc' ? (
+          <Search className="h-12 w-12" strokeWidth={1.75} />
         ) : (
           <Flag className="h-12 w-12" strokeWidth={1.75} />
         )}
@@ -70,8 +84,10 @@ function ImageWithFallback({
 export function HomeView({
   progress,
   raceSave,
+  abcSave,
   onStartMemory,
   onStartRace,
+  onStartAbc,
 }: HomeViewProps) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -115,6 +131,13 @@ export function HomeView({
               className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)] sm:text-base"
             >
               {isEn ? 'Play race' : 'Jogar corrida'}
+            </button>
+            <button
+              type="button"
+              onClick={onStartAbc}
+              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface-pure)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)] sm:text-base"
+            >
+              {isEn ? 'ABC&Number' : 'ABC&Número'}
             </button>
             <PWAInstallButton />
           </div>
@@ -177,7 +200,7 @@ export function HomeView({
           </p>
         </div>
 
-        <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-2">
+        <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-3">
           <article className="flex flex-col overflow-hidden rounded-3xl bg-[var(--surface-pure)] shadow-[0_10px_28px_rgba(22,59,41,0.07)] transition-transform duration-200 hover:-translate-y-1">
             <div className="overflow-hidden bg-[var(--accent-soft)]">
               <ImageWithFallback
@@ -263,6 +286,55 @@ export function HomeView({
                   {isEn
                     ? `${raceSave.points} pts · ${raceSave.owned.length}/10 items`
                     : `${raceSave.points} pts · ${raceSave.owned.length}/10 itens`}
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <article className="flex flex-col overflow-hidden rounded-3xl bg-[var(--surface-pure)] shadow-[0_10px_28px_rgba(22,59,41,0.07)] transition-transform duration-200 hover:-translate-y-1">
+            <div className="overflow-hidden bg-[#edf6ee]">
+              <ImageWithFallback
+                src={ABC_NUMBER_IMG}
+                alt={
+                  isEn
+                    ? 'Illustrated wooden tiles pairing letters and numbers: A-1, B-2, C-3, D-4, E-5, and F-6.'
+                    : 'Blocos de madeira ilustrados combinando letras e números: A-1, B-2, C-3, D-4, E-5 e F-6.'
+                }
+                fallbackLabel={isEn ? 'FIND ABC&NUMBER' : 'ENCONTRE ABC&NÚMERO'}
+                fallbackIcon="abc"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-1 flex-col p-6">
+              <p className="text-xs font-semibold text-[var(--accent)]">
+                {isEn
+                  ? 'New · A-1 through Z-26'
+                  : 'Novo · De A-1 até Z-26'}
+              </p>
+              <h3 className="font-display mt-1.5 text-2xl font-bold text-[var(--ink)]">
+                {isEn ? 'FIND ABC&NUMBER' : 'ENCONTRE ABC&NÚMERO'}
+              </h3>
+              <p className="mt-2 flex-1 text-base leading-relaxed text-[var(--ink-muted)]">
+                {isEn
+                  ? 'Find all 26 letters paired with their exact position number in order or random challenge.'
+                  : 'Encontre todas as 26 letras acompanhadas da sua numeração em ordem ou no desafio aleatório.'}
+              </p>
+              <div className="mt-6 flex items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={onStartAbc}
+                  className="cursor-pointer whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  {isEn ? 'Play now' : 'Jogar agora'}
+                </button>
+                <span className="text-xs font-medium text-[var(--ink-muted)] tabular-nums">
+                  {abcSave.bestTimeOrder !== null
+                    ? isEn
+                      ? `Best: ${abcSave.bestTimeOrder}s`
+                      : `Recorde: ${abcSave.bestTimeOrder}s`
+                    : isEn
+                    ? '26 pairs'
+                    : '26 pares'}
                 </span>
               </div>
             </div>

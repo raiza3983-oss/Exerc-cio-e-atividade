@@ -1,4 +1,4 @@
-import { Flag, Home, Puzzle } from 'lucide-react';
+import { Flag, Home, Puzzle, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Screen } from './TopBar';
 
@@ -7,6 +7,7 @@ interface MobileTabBarProps {
   onGoHome: () => void;
   onOpenMemory: () => void;
   onOpenRace: () => void;
+  onOpenAbc: () => void;
 }
 
 export function MobileTabBar({
@@ -14,6 +15,7 @@ export function MobileTabBar({
   onGoHome,
   onOpenMemory,
   onOpenRace,
+  onOpenAbc,
 }: MobileTabBarProps) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -26,6 +28,7 @@ export function MobileTabBar({
     { id: 'home', label: isEn ? 'Home' : 'Início', onClick: onGoHome, Icon: Home },
     { id: 'memory', label: isEn ? 'Memory' : 'Memória', onClick: onOpenMemory, Icon: Puzzle },
     { id: 'race', label: isEn ? 'Race' : 'Corrida', onClick: onOpenRace, Icon: Flag },
+    { id: 'abc', label: isEn ? 'ABC&#' : 'ABC&Nº', onClick: onOpenAbc, Icon: Search },
   ];
 
   return (
@@ -33,7 +36,7 @@ export function MobileTabBar({
       aria-label={isEn ? 'Mobile bottom navigation' : 'Navegação inferior móvel'}
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md md:hidden"
     >
-      <div className="grid h-16 grid-cols-3 items-center">
+      <div className="grid h-16 grid-cols-4 items-center">
         {items.map(({ id, label, onClick, Icon }) => {
           const isActive = activeScreen === id;
           return (

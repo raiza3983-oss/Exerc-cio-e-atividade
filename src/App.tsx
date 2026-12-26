@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { AbcNumberGameView } from './components/AbcNumberGameView';
 import { HomeView } from './components/HomeView';
 import { MemoryGameView } from './components/MemoryGameView';
 import { MobileTabBar } from './components/MobileTabBar';
@@ -12,6 +13,12 @@ import { RaceTrackView } from './components/RaceTrackView';
 import { Screen, TopBar } from './components/TopBar';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
+import {
+  AbcNumberMode,
+  AbcNumberSave,
+  loadAbcNumberSave,
+  saveAbcNumberWin,
+} from './game/abcNumberData';
 import { CategoryId } from './game/categories';
 import { loadProgress, ProgressMap, recordCategoryWin } from './game/progress';
 import { loadRaceSave, RaceSave, saveRaceData } from './game/raceData';
@@ -23,6 +30,9 @@ function AppContent() {
     useState<CategoryId>('Natureza e plantas');
   const [progress, setProgress] = useState<ProgressMap>(() => loadProgress());
   const [raceSave, setRaceSave] = useState<RaceSave>(() => loadRaceSave());
+  const [abcSave, setAbcSave] = useState<AbcNumberSave>(() =>
+    loadAbcNumberSave()
+  );
 
   const openMemory = (category?: CategoryId) => {
     if (category) {
@@ -34,6 +44,11 @@ function AppContent() {
 
   const openRace = () => {
     setScreen('race');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAbc = () => {
+    setScreen('abc');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -52,6 +67,11 @@ function AppContent() {
     saveRaceData(next);
   };
 
+  const handleRecordAbcWin = (mode: AbcNumberMode, seconds: number) => {
+    const updated = saveAbcNumberWin(mode, seconds);
+    setAbcSave(updated);
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <TopBar
@@ -59,6 +79,7 @@ function AppContent() {
         onGoHome={goHome}
         onOpenMemory={() => openMemory()}
         onOpenRace={openRace}
+        onOpenAbc={openAbc}
       />
 
       <main className="flex-1 pb-20 md:pb-0">
@@ -66,8 +87,10 @@ function AppContent() {
           <HomeView
             progress={progress}
             raceSave={raceSave}
+            abcSave={abcSave}
             onStartMemory={openMemory}
             onStartRace={openRace}
+            onStartAbc={openAbc}
           />
         ) : screen === 'memory' ? (
           <MemoryGameView
@@ -75,6 +98,12 @@ function AppContent() {
             onSelectCategory={setSelectedCategory}
             progress={progress}
             onRecordWin={handleRecordWin}
+            onGoHome={goHome}
+          />
+        ) : screen === 'abc' ? (
+          <AbcNumberGameView
+            save={abcSave}
+            onRecordWin={handleRecordAbcWin}
             onGoHome={goHome}
           />
         ) : (
@@ -97,6 +126,7 @@ function AppContent() {
         onGoHome={goHome}
         onOpenMemory={() => openMemory()}
         onOpenRace={openRace}
+        onOpenAbc={openAbc}
       />
 
       <OfflineIndicator />

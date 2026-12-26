@@ -241,16 +241,16 @@ export function AbcNumberGameView({
       : 'Toque no par de letra e número indicado acima!';
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 md:pt-10">
-      <div className="rounded-3xl bg-[var(--surface)] px-4 py-6 shadow-[0_12px_34px_rgba(22,59,41,0.08)] sm:px-8 sm:py-8">
+    <div className="mx-auto max-w-3xl px-3 pb-10 pt-3 sm:px-4 md:pt-5">
+      <div className="rounded-2xl bg-[var(--surface)] px-3 py-4 shadow-[0_10px_28px_rgba(22,59,41,0.08)] sm:px-5 sm:py-5">
         <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--accent)]">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">
             {isEn ? 'A-1 through Z-26 · 26 pairs' : 'A-1 até Z-26 · 26 pares'}
           </p>
-          <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+          <h1 className="font-display mt-0.5 text-xl font-extrabold tracking-tight text-[var(--ink)] sm:text-2xl">
             {isEn ? 'FIND ABC&NUMBER' : 'ENCONTRE ABC&NÚMERO'}
           </h1>
-          <p className="mt-1.5 text-sm text-[var(--ink-muted)] sm:text-base">
+          <p className="mt-0.5 text-xs text-[var(--ink-muted)] sm:text-sm">
             {isEn
               ? 'Find every letter paired with its exact position number.'
               : 'Encontre todas as letras acompanhadas da sua numeração.'}
@@ -258,11 +258,11 @@ export function AbcNumberGameView({
         </div>
 
         {/* Mode toggle */}
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
           <button
             type="button"
             onClick={() => startNewGame('order')}
-            className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
               mode === 'order'
                 ? 'bg-[var(--accent)] text-white'
                 : 'bg-[var(--surface-pure)] text-[var(--ink)] ring-1 ring-[var(--line)] hover:bg-[var(--accent-soft)]'
@@ -273,57 +273,57 @@ export function AbcNumberGameView({
           <button
             type="button"
             onClick={() => startNewGame('random')}
-            className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
               mode === 'random'
                 ? 'bg-[var(--accent)] text-white'
                 : 'bg-[var(--surface-pure)] text-[var(--ink)] ring-1 ring-[var(--line)] hover:bg-[var(--accent-soft)]'
             }`}
           >
-            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+            <Shuffle className="h-3 w-3" aria-hidden="true" />
             {isEn ? 'Random order' : 'Aleatório'}
           </button>
         </div>
 
         {/* Target banner */}
-        <div className="mt-6 rounded-2xl border-2 border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-4 text-center sm:px-6 sm:py-5">
+        <div className="mt-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-2.5 text-center sm:px-4 sm:py-3">
           {currentTarget && !hasWon ? (
-            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                  {isEn ? 'Find this pair:' : 'Encontre agora:'}
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <div className="flex items-baseline gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                  {isEn ? 'Find:' : 'Encontre:'}
                 </p>
-                <div className="font-display mt-0.5 text-5xl font-extrabold tracking-tight text-[var(--accent)] tabular-nums sm:text-6xl">
+                <div className="font-display text-3xl font-extrabold tracking-tight text-[var(--accent)] tabular-nums sm:text-4xl">
                   {currentTarget.label}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => speakTarget(currentTarget)}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--surface-pure)] px-3.5 py-2 text-xs font-bold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--surface)]"
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg bg-[var(--surface-pure)] px-2.5 py-1 text-xs font-bold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--surface)]"
                 >
-                  <Volume2 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                  <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   {isEn ? 'Listen' : 'Ouvir'}
                 </button>
                 <button
                   type="button"
                   onClick={handleShowHint}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--gold-soft)] px-3.5 py-2 text-xs font-bold text-[#78530b] ring-1 ring-[#d9a734]/40 transition-colors hover:opacity-90 dark:text-[#f5cf6e]"
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg bg-[var(--gold-soft)] px-2.5 py-1 text-xs font-bold text-[#78530b] ring-1 ring-[#d9a734]/40 transition-colors hover:opacity-90 dark:text-[#f5cf6e]"
                 >
-                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                   {isEn ? 'Hint' : 'Dica'}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="font-display text-2xl font-extrabold text-[var(--accent)] sm:text-3xl">
+            <div className="font-display text-lg font-extrabold text-[var(--accent)] sm:text-xl">
               {isEn ? 'A-1 → Z-26 Complete!' : 'A-1 → Z-26 Completo!'}
             </div>
           )}
 
           {/* Progress bar */}
-          <div className="mx-auto mt-4 max-w-md">
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-pure)]">
+          <div className="mx-auto mt-2.5 max-w-sm">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-pure)]">
               <div
                 className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
                 style={{ width: `${progressPct}%` }}
@@ -333,8 +333,8 @@ export function AbcNumberGameView({
         </div>
 
         {/* Stats + Audio controls */}
-        <div className="mt-5 flex flex-col items-center justify-between gap-3 border-y border-[var(--line)] py-3.5 sm:flex-row">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-[var(--ink)] tabular-nums">
+        <div className="mt-3 flex flex-col items-center justify-between gap-2 border-y border-[var(--line)] py-2 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-xs font-semibold text-[var(--ink)] tabular-nums">
             <span>
               {isEn ? 'Found:' : 'Encontrados:'}{' '}
               <strong className="font-bold">
@@ -368,21 +368,21 @@ export function AbcNumberGameView({
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
               aria-pressed={soundEnabled}
-              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                 soundEnabled
                   ? 'bg-[var(--accent-soft)] text-[var(--ink)]'
                   : 'bg-[var(--surface-pure)] text-[var(--ink-muted)] ring-1 ring-[var(--line)]'
               }`}
             >
               {soundEnabled ? (
-                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <Volume2 className="h-3 w-3" aria-hidden="true" />
               ) : (
-                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                <VolumeX className="h-3 w-3" aria-hidden="true" />
               )}
               {isEn
                 ? soundEnabled
@@ -402,13 +402,13 @@ export function AbcNumberGameView({
                 });
               }}
               aria-pressed={speechEnabled}
-              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                 speechEnabled
                   ? 'bg-[var(--gold-soft)] text-[var(--ink)]'
                   : 'bg-[var(--surface-pure)] text-[var(--ink-muted)] ring-1 ring-[var(--line)]'
               }`}
             >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              <MessageSquare className="h-3 w-3" aria-hidden="true" />
               {isEn
                 ? speechEnabled
                   ? 'Voice on'
@@ -423,7 +423,7 @@ export function AbcNumberGameView({
         {/* Live feedback */}
         <div
           aria-live="polite"
-          className={`mt-4 flex min-h-[1.75rem] items-center justify-center gap-2 text-center text-sm font-semibold sm:text-base ${
+          className={`mt-2 flex min-h-[1.25rem] items-center justify-center gap-1.5 text-center text-xs font-semibold sm:text-sm ${
             feedback.kind === 'hit' || feedback.kind === 'win'
               ? 'text-[var(--accent)]'
               : feedback.kind === 'miss'
@@ -434,15 +434,15 @@ export function AbcNumberGameView({
           }`}
         >
           {feedback.kind === 'win' ? (
-            <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           ) : feedback.kind === 'hit' ? (
-            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           ) : null}
           <span>{feedbackText}</span>
         </div>
 
         {/* 26 Pair tiles board */}
-        <div className="mx-auto mt-5 grid max-w-[780px] grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3 md:grid-cols-7">
+        <div className="mx-auto mt-3 grid max-w-[600px] grid-cols-5 gap-1.5 sm:grid-cols-7 sm:gap-2">
           {board.map((pair) => {
             const isFound = foundIndices.includes(pair.index);
             const isWrong = wrongIndex === pair.index;
@@ -461,22 +461,22 @@ export function AbcNumberGameView({
                       : `${pair.label} — encontrado`
                     : pair.label
                 }
-                className={`relative flex min-h-[60px] cursor-pointer items-center justify-center rounded-2xl border-2 px-1 py-2 text-center font-display text-lg font-extrabold tabular-nums transition-all sm:min-h-[64px] sm:text-xl ${
+                className={`relative flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl border px-1 py-1 text-center font-display text-sm font-extrabold tabular-nums transition-all sm:min-h-[46px] sm:text-base ${
                   isFound
                     ? 'cursor-default border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)] opacity-75'
                     : isWrong
                     ? 'animate-mismatch-shake border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)]'
                     : isHint
-                    ? 'scale-[1.05] border-[#d9a734] bg-[var(--gold-soft)] text-[#78530b] shadow-[0_0_0_4px_rgba(217,167,52,0.3)] dark:text-[#f5cf6e]'
-                    : 'border-[var(--line)] bg-[var(--surface-pure)] text-[var(--ink)] shadow-[0_4px_0_rgba(22,59,41,0.08)] hover:-translate-y-0.5 hover:border-[var(--accent)] active:translate-y-0.5'
+                    ? 'scale-[1.04] border-[#d9a734] bg-[var(--gold-soft)] text-[#78530b] shadow-[0_0_0_3px_rgba(217,167,52,0.3)] dark:text-[#f5cf6e]'
+                    : 'border-[var(--line)] bg-[var(--surface-pure)] text-[var(--ink)] shadow-[0_2px_0_rgba(22,59,41,0.08)] hover:-translate-y-0.5 hover:border-[var(--accent)] active:translate-y-0.5'
                 }`}
               >
                 {isFound ? (
                   <span
                     aria-hidden="true"
-                    className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-white"
+                    className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--accent)] text-white"
                   >
-                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    <Check className="h-2 w-2" strokeWidth={3} />
                   </span>
                 ) : null}
                 <span>{pair.label}</span>
@@ -487,7 +487,7 @@ export function AbcNumberGameView({
 
         {/* Victory card */}
         {hasWon ? (
-          <div className="relative mx-auto mt-7 max-w-[640px] overflow-hidden rounded-2xl bg-[var(--accent-soft)] px-6 py-6 text-center">
+          <div className="relative mx-auto mt-4 max-w-[520px] overflow-hidden rounded-xl bg-[var(--accent-soft)] px-4 py-4 text-center">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden"
@@ -509,12 +509,12 @@ export function AbcNumberGameView({
               ))}
             </div>
             <div className="relative">
-              <p className="font-display text-2xl font-extrabold text-[var(--ink)]">
+              <p className="font-display text-lg font-extrabold text-[var(--ink)] sm:text-xl">
                 {isEn
                   ? 'You completed ABC&NUMBER!'
                   : 'Você completou ENCONTRE ABC&NÚMERO!'}
               </p>
-              <p className="mt-1.5 text-sm font-medium text-[var(--ink-muted)] tabular-nums">
+              <p className="mt-1 text-xs font-medium text-[var(--ink-muted)] tabular-nums sm:text-sm">
                 {isEn
                   ? `${elapsedSeconds}s · ${mistakes} misses`
                   : `${elapsedSeconds}s · ${mistakes} erros`}
@@ -524,13 +524,13 @@ export function AbcNumberGameView({
                     : ' · Novo recorde!'
                   : ''}
               </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => startNewGame(mode)}
-                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
                 >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   {isEn ? 'Play again' : 'Jogar novamente'}
                 </button>
                 <button
@@ -538,9 +538,9 @@ export function AbcNumberGameView({
                   onClick={() =>
                     startNewGame(mode === 'order' ? 'random' : 'order')
                   }
-                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--surface-pure)] px-4 py-2 text-xs font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-white"
                 >
-                  <Shuffle className="h-4 w-4" aria-hidden="true" />
+                  <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
                   {mode === 'order'
                     ? isEn
                       ? 'Try random order'
@@ -555,21 +555,21 @@ export function AbcNumberGameView({
         ) : null}
 
         {/* Bottom actions */}
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => startNewGame(mode)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent-soft)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:opacity-90"
+            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:opacity-90"
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             {isEn ? 'Shuffle & restart' : 'Embaralhar e recomeçar'}
           </button>
           <button
             type="button"
             onClick={onGoHome}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--surface-pure)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
+            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--surface-pure)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--accent-soft)]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             {isEn ? 'Back to home' : 'Voltar ao início'}
           </button>
         </div>
